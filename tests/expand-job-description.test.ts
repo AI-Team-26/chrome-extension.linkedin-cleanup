@@ -119,26 +119,29 @@ describe("removeCompareApplicantsBox", () => {
     mock.debug = false
   })
 
-  it("removes the whole box, including nested text and buttons", () => {
-    document.body.innerHTML = `
+  // The card text is in a P; the box to remove is two parents above it.
+  function pageWithBox(inner: string): void {
+    document.body.innerHTML = `<div id="page">${inner}</div>`
+  }
+
+  it("removes the div two parents above the P, with all its content", () => {
+    pageWithBox(`
             <div id="box">
-                <div><h2>See how you compare to over 100 other applicants</h2><p>Applicant insights</p></div>
+                <div><p>See how you compare to over 100 other applicants</p></div>
                 <button>Try Premium</button>
             </div>
-        `
+        `)
     removeCompareApplicantsBox()
     expect(document.getElementById("box")).toBeNull()
-    expect(document.body.textContent!.trim()).toBe("")
+    expect(document.getElementById("page")!.textContent!.trim()).toBe("")
   })
 
   it("keeps content before and after the box", () => {
-    document.body.innerHTML = `
-            <div>
-                <p>Job title</p>
-                <div id="box">See how you compare to over 100 other applicants</div>
-                <p>About the job</p>
-            </div>
-        `
+    pageWithBox(`
+            <p>Job title</p>
+            <div id="box"><div><p>See how you compare to over 100 other applicants</p></div></div>
+            <p>About the job</p>
+        `)
     removeCompareApplicantsBox()
     expect(document.getElementById("box")).toBeNull()
     expect(document.body.textContent).toContain("Job title")
@@ -146,41 +149,44 @@ describe("removeCompareApplicantsBox", () => {
   })
 
   it("matches text with extra spaces around it", () => {
-    document.body.innerHTML = "<div id=box>  See how you compare to over 100 other applicants  </div>"
+    pageWithBox("<div id=box><div><p>  See how you compare to over 100 other applicants  </p></div></div>")
     removeCompareApplicantsBox()
     expect(document.getElementById("box")).toBeNull()
   })
 
-  it("leaves divs where the phrase is not at the start", () => {
-    document.body.innerHTML = "<div id=keep>Applicants: See how you compare to over 100 others</div>"
+  it("leaves boxes where the phrase is not at the start", () => {
+    pageWithBox("<div id=keep><div><p>Applicants: See how you compare to over 100 others</p></div></div>")
     removeCompareApplicantsBox()
     expect(document.getElementById("keep")).not.toBeNull()
   })
 
   it("matches the exact case only", () => {
-    document.body.innerHTML = "<div id=keep>see how you compare to over 100 others</div>"
+    pageWithBox("<div id=keep><div><p>see how you compare to over 100 others</p></div></div>")
     removeCompareApplicantsBox()
     expect(document.getElementById("keep")).not.toBeNull()
   })
 
   it("matches text without the word over", () => {
-    document.body.innerHTML = "<div id=box>See how you compare to 100 other applicants</div>"
+    pageWithBox("<div id=box><div><p>See how you compare to 100 other applicants</p></div></div>")
     removeCompareApplicantsBox()
     expect(document.getElementById("box")).toBeNull()
   })
 
   it("keeps a big container that starts with the box text", () => {
-    const longText = "job description ".repeat(50)
-    document.body.innerHTML = `
-            <div id="page">
-                <div id="box">See how you compare to over 100 other applicants</div>
-                <div>About the job ${longText}</div>
-            </div>
-        `
+    pageWithBox(`
+            <div id="box"><div><p>See how you compare to over 100 other applicants</p></div></div>
+            <div>About the job ${"job description ".repeat(50)}</div>
+        `)
     removeCompareApplicantsBox()
     expect(document.getElementById("box")).toBeNull()
     expect(document.getElementById("page")).not.toBeNull()
     expect(document.body.textContent).toContain("About the job")
+  })
+
+  it("removes nothing when the P has fewer than two parents above it", () => {
+    document.body.innerHTML = "<p>See how you compare to over 100 other applicants</p>"
+    removeCompareApplicantsBox()
+    expect(document.body.querySelector("p")).not.toBeNull()
   })
 
   describe("with DEBUG on", () => {
@@ -189,12 +195,12 @@ describe("removeCompareApplicantsBox", () => {
     })
 
     it("keeps the box and marks it with a red border", () => {
-      document.body.innerHTML = `
+      pageWithBox(`
                 <div id="box">
-                    <div><h2>See how you compare to over 100 other applicants</h2></div>
+                    <div><p>See how you compare to over 100 other applicants</p></div>
                     <button>Try Premium</button>
                 </div>
-            `
+            `)
       removeCompareApplicantsBox()
       const box = document.getElementById("box")!
       expect(box).not.toBeNull()
@@ -203,19 +209,16 @@ describe("removeCompareApplicantsBox", () => {
     })
 
     it("leaves other divs without a border", () => {
-      document.body.innerHTML = "<div id=keep>Applicants: See how you compare to over 100 others</div>"
+      pageWithBox("<div id=keep><div><p>Applicants: See how you compare to over 100 others</p></div></div>")
       removeCompareApplicantsBox()
       expect(document.getElementById("keep")!.style.border).toBe("")
     })
 
-    it("does not mark a big container that starts with the box text", () => {
-      const longText = "job description ".repeat(50)
-      document.body.innerHTML = `
-                <div id="page">
-                    <div id="box">See how you compare to over 100 other applicants</div>
-                    <div>About the job ${longText}</div>
-                </div>
-            `
+    it("does not mark the big container around the box", () => {
+      pageWithBox(`
+                <div id="box"><div><p>See how you compare to over 100 other applicants</p></div></div>
+                <div>About the job ${"job description ".repeat(50)}</div>
+            `)
       removeCompareApplicantsBox()
       expect(document.getElementById("page")!.style.border).toBe("")
       expect(document.getElementById("box")!.style.border).toBe(colors.debugBorder)

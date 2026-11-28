@@ -7,7 +7,7 @@
 import {
   ABOUT_THE_JOB,
   colors,
-  compareBoxMaxTextLength,
+  compareBoxParentLevels,
   DEBUG,
   jobDescriptionPadding,
   jobDescriptionRadius,
@@ -56,15 +56,15 @@ function remove(el: HTMLElement): void {
   }
 }
 
-// Remove the box whose text starts exactly with "See how you compare to ".
-// Matching divs are nested, so removing the first (outermost) match removes the whole box.
-// The text length cap keeps big containers out: when the card is their first content,
-// their text starts with the same words but is much longer.
-// With DEBUG on, every matching div gets a red border, including the nested ones.
+// Remove the box around the text that starts exactly with "See how you compare to ".
+// The text is in a P element; the box is compareBoxParentLevels parents above it.
+// Only a div is removed, so a shallow match can never take out body or html.
 export function removeCompareApplicantsBox(root: ParentNode = document): void {
-  for (const div of root.querySelectorAll("div")) {
-    const text = div.textContent?.trim() ?? ""
-    if (text.startsWith(SEE_HOW_YOU_COMPARE) && text.length <= compareBoxMaxTextLength) remove(div)
+  for (const p of root.querySelectorAll("p")) {
+    if (!p.textContent?.trim().startsWith(SEE_HOW_YOU_COMPARE)) continue
+    let box: HTMLElement | null = p
+    for (let level = 0; level < compareBoxParentLevels && box; level++) box = box.parentElement
+    if (box instanceof HTMLDivElement) remove(box)
   }
 }
 
