@@ -15,6 +15,9 @@ import {
   jobDescriptionRadius,
   hideBoxRules,
   defaultHighlightWords,
+  PROFILE_AND_RESUME_COMPONENT_KEY,
+  PROFILE_AND_RESUME_FONT_SIZE,
+  PROFILE_AND_RESUME_PADDING,
 } from "./constants"
 import { highlightWords } from "./highlight-words"
 
@@ -97,11 +100,22 @@ export function hideBoxes(root: ParentNode = document): void {
   }
 }
 
+// Shrink the profile-and-resume box so it takes less vertical space.
+export function reduceProfileAndResumeBox(root: ParentNode = document): void {
+  for (const div of root.querySelectorAll<HTMLDivElement>(
+    `[data-component-key^="${PROFILE_AND_RESUME_COMPONENT_KEY}"]`,
+  )) {
+    div.style.fontSize = PROFILE_AND_RESUME_FONT_SIZE
+    div.style.padding = PROFILE_AND_RESUME_PADDING
+  }
+}
+
 function cleanUpJobPages(): void {
   if (!location.pathname.startsWith(jobsPathPrefix)) return
   expandJobDescription()
   highlightJobDescription()
   hideBoxes()
+  reduceProfileAndResumeBox()
   // TODO: find the section once and share it across all cleanup steps.
   const section = findAboutTheJob(document)?.section
   if (section) highlightWords(section, defaultHighlightWords)
