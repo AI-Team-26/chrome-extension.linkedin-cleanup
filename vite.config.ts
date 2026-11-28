@@ -10,7 +10,6 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       input: {
-        main: resolve(rootDir, "popup.html"),
         "expand-job-description": resolve(rootDir, "src/expand-job-description.ts"),
       },
       output: {
