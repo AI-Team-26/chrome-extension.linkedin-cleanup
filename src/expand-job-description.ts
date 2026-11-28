@@ -1,7 +1,7 @@
 // Content script for LinkedIn job pages. It expands the job description
 // by clicking the "more" button inside the "About the job" section only,
 // highlights the "About the job" section,
-// and hides the "See how you compare to ... applicants" box behind a tiny red REMOVED text.
+// and hides annoying boxes (see hideBoxRules) behind a tiny red HIDDEN text.
 // With DEBUG on, boxes that would be hidden get a red border instead.
 
 import {
@@ -13,8 +13,7 @@ import {
   hideBoxTextFontSize,
   jobDescriptionPadding,
   jobDescriptionRadius,
-  SEE_HOW_YOU_COMPARE,
-  SEE_HOW_YOU_COMPARE_PARENT_BOX_LEVEL,
+  hideBoxRules,
 } from "./constants"
 
 // The "About the job" title is an H2 or P; the section box is N parents above it.
@@ -78,15 +77,21 @@ function hide(el: HTMLElement): void {
   el.before(marker)
 }
 
-// Hide the box around the text that starts exactly with "See how you compare to ".
-// The text is in a P element; the box is N parents above it.
+// Hide the boxes listed in hideBoxRules. For each rule, only the innermost
+// matching element counts, so a big container holding the same text is left alone.
 // Only a div is hidden, so a shallow match can never take out body or html.
-export function hideCompareApplicantsBox(root: ParentNode = document): void {
-  for (const p of root.querySelectorAll("p")) {
-    if (!p.textContent?.trim().startsWith(SEE_HOW_YOU_COMPARE)) continue
-    let box: HTMLElement | null = p
-    for (let level = 0; level < SEE_HOW_YOU_COMPARE_PARENT_BOX_LEVEL && box; level++) box = box.parentElement
-    if (box instanceof HTMLDivElement) hide(box)
+export function hideBoxes(root: ParentNode = document): void {
+  for (const rule of hideBoxRules) {
+    const matches = Array.from(root.querySelectorAll<HTMLElement>(rule.selector)).filter((el) => {
+      const text = el.textContent?.trim() ?? ""
+      return rule.atStart ? text.startsWith(rule.text) : text.includes(rule.text)
+    })
+    for (const el of matches) {
+      if (matches.some((other) => other !== el && el.contains(other))) continue
+      let box: HTMLElement | null = el
+      for (let level = 0; level < rule.parentLevel && box; level++) box = box.parentElement
+      if (box instanceof HTMLDivElement) hide(box)
+    }
   }
 }
 
@@ -94,7 +99,7 @@ function cleanUpJobPages(): void {
   if (!location.pathname.startsWith(jobsPathPrefix)) return
   expandJobDescription()
   highlightJobDescription()
-  hideCompareApplicantsBox()
+  hideBoxes()
 }
 
 cleanUpJobPages()
