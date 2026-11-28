@@ -10,6 +10,9 @@ export const colors = {
 
 export const hideBoxTextFontSize = "8pt"
 
+// Words highlighted in the job description until the user saves their own list.
+export const defaultHighlightWords = ["Java", ".net", "Rust", "Oracle", "C++"]
+
 // TODO: settings "debug" = true
 export const DEBUG = false
 

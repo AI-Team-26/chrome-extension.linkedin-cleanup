@@ -1,0 +1,50 @@
+// Highlights user-chosen words (like Java, .net, Rust) inside a given element.
+// Walks only text nodes and wraps each whole-word match in a colored span.
+// Buttons, links and spans already marked are skipped, so the page observer
+// does not react to its own changes.
+
+import { colors } from "./constants"
+
+function escapeRegExp(word: string): string {
+  return word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+}
+
+export function highlightWords(root: ParentNode, words: string[]): void {
+  const pattern = words
+    .map((word) => word.trim())
+    .filter(Boolean)
+    .map(escapeRegExp)
+    .join("|")
+  if (!pattern) return
+  // Whole words only, case-insensitive. Lookarounds instead of \b so words
+  // with symbol edges like ".net" and "C++" still match.
+  const regex = new RegExp(`(?<!\\w)(${pattern})(?!\\w)`, "gi")
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      const parent = node.parentElement
+      if (!parent || parent.closest("button, a, [data-word-highlighted]")) return NodeFilter.FILTER_REJECT
+      return NodeFilter.FILTER_ACCEPT
+    },
+  })
+  // Collect first: replacing nodes while walking would disturb the walker.
+  const nodes: Text[] = []
+  while (walker.nextNode()) nodes.push(walker.currentNode as Text)
+  for (const node of nodes) {
+    const text = node.textContent ?? ""
+    const matches = Array.from(text.matchAll(regex))
+    if (matches.length === 0) continue
+    const fragment = document.createDocumentFragment()
+    let last = 0
+    for (const match of matches) {
+      fragment.append(text.slice(last, match.index))
+      const span = document.createElement("span")
+      span.dataset.wordHighlighted = "true"
+      span.style.color = colors.highlight
+      span.textContent = match[0]
+      fragment.append(span)
+      last = match.index + match[0].length
+    }
+    fragment.append(text.slice(last))
+    node.replaceWith(fragment)
+  }
+}

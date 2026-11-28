@@ -2,8 +2,11 @@
 
 ## Backlog
 
-- Feature 8 - Add a settings section whre user can define preferences. For example words to highlight in the job description.
-  The goal is to identify words in the job description and chaneg the color. The words can be defined by the user, for example: Java, .net, Rust, Oracle...
+- Feature 8b [feat/08b_highlight_words_storage] Store the highlight word list in chrome.storage.sync (key highlightWords), add "storage" permission,
+  read at startup and apply edits live via chrome.storage.onChanged. Depends on PR for 8a.
+
+- Feature 8c [feat/08c_highlight_words_options] Plain HTML+TS options page (new Vite entry) to add/remove/save highlight words,
+  opened via extension icon right-click Options. Depends on PR for 8b.
 
 - Feature 9 - Hide the box with a P that hast text content starting by "Unlock hiring insights "
 
