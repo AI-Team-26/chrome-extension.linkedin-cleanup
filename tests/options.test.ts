@@ -79,12 +79,19 @@ describe("options page", () => {
     expect(document.querySelector("#status")!.textContent).toBe("")
   })
 
-  it("shows Save failed when the storage write fails", async () => {
+  it("shows Save failed in red when the storage write fails, green again on retry", async () => {
     await setUpPage()
+    const status = document.querySelector<HTMLSpanElement>("#status")!
+    const save = document.querySelector<HTMLButtonElement>("#save-words")!
     vi.spyOn(chrome.storage.sync, "set").mockRejectedValueOnce(new Error("quota exceeded"))
-    document.querySelector<HTMLButtonElement>("#save-words")!.click()
+    save.click()
     await Promise.resolve()
     await Promise.resolve()
-    expect(document.querySelector("#status")!.textContent).toBe("Save failed")
+    expect(status.textContent).toBe("Save failed")
+    expect(status.classList.contains("error")).toBe(true)
+    save.click()
+    await Promise.resolve()
+    expect(status.textContent).toBe("Saved")
+    expect(status.classList.contains("error")).toBe(false)
   })
 })

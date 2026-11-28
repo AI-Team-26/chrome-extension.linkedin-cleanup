@@ -49,9 +49,11 @@ export function initOptions(): void {
     chrome.storage.sync
       .set({ highlightWords: words })
       .then(() => {
+        status.classList.remove("error")
         status.textContent = "Saved"
       })
       .catch(() => {
+        status.classList.add("error")
         status.textContent = "Save failed"
       })
   })
