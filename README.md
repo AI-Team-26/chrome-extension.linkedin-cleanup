@@ -8,10 +8,7 @@ Tool for edit the SVG: https://svg.design/editor
 
 ## Features
 
-- Manifest V3 service worker architecture
-- Popup UI
-- Local storage usage example
-- Test suite
+- Expand the job description box on every job that is clicked
 
 ## Install the extension
 
@@ -30,14 +27,6 @@ Tool for edit the SVG: https://svg.design/editor
 3. Open `chrome://extensions` in Chrome.
 4. Enable **Developer mode** (top right).
 5. Click **Load unpacked** and select the `dist` folder.
-
-## How to use it
-
-The extension provides:
-
-- A **popup UI** that displays a greeting message when you click the extension icon.
-
-No user data is collected or sent externally.
 
 ## Privacy
 
