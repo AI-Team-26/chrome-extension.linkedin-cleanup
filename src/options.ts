@@ -21,7 +21,8 @@ export function initOptions(): void {
       const item = document.createElement("li")
       item.textContent = word
       const remove = document.createElement("button")
-      remove.textContent = "Remove"
+      remove.textContent = "❌"
+      remove.setAttribute("aria-label", `Remove ${word}`)
       remove.addEventListener("click", () => {
         words = words.filter((other) => other !== word)
         render()
