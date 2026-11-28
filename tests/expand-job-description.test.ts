@@ -23,6 +23,7 @@ import {
   highlightJobDescription,
   hideBoxes,
   reduceProfileAndResumeBox,
+  scanJobPage,
 } from "../src/expand-job-description"
 
 function countClicks(button: HTMLElement): () => number {
@@ -155,6 +156,65 @@ describe("sharing one found section", () => {
     highlightJobDescription(null)
     expect(clicks()).toBe(0)
     expect(document.querySelector("h2")!.style.color).toBe("")
+  })
+})
+
+describe("scanJobPage", () => {
+  beforeEach(() => {
+    document.body.innerHTML = ""
+    mock.debug = false
+  })
+
+  it("finds the section, the boxes to hide and the profile boxes in one scan", () => {
+    document.body.innerHTML = `
+      <div id="about"><div><h2>About the job</h2></div><p>Description</p></div>
+      <div id="compare"><div><div><div><p>See how you compare to over 100 other applicants</p></div></div></div></div>
+      <div id="helpful"><p>Is this information helpful?</p></div>
+      <div id="profile" data-component-key="JobMatchRef_1"><p>Your profile and resume</p></div>`
+    const scan = scanJobPage()
+    expect(scan.aboutTheJob?.section.id).toBe("about")
+    expect(scan.boxesToHide.map((box) => box.id)).toEqual(["compare", "helpful"])
+    expect(scan.profileBoxes.map((box) => box.id)).toEqual(["profile"])
+  })
+
+  it("returns nothing on a page without targets", () => {
+    document.body.innerHTML = "<div><p>Plain text</p></div>"
+    const scan = scanJobPage()
+    expect(scan.aboutTheJob).toBeNull()
+    expect(scan.boxesToHide).toEqual([])
+    expect(scan.profileBoxes).toEqual([])
+  })
+
+  it("reads the text of each scanned element only once", () => {
+    document.body.innerHTML = `
+      <div id="about"><div><h2>About the job</h2></div><p>See how you compare to over 100 other applicants</p></div>
+      <div id="helpful"><p>Is this information helpful?</p></div>`
+    // Count textContent reads through the prototype getter, then restore it.
+    // The getter itself reads child elements the same way, so only count outermost reads.
+    let proto: object | null = document.createElement("div")
+    while (proto && !Object.getOwnPropertyDescriptor(proto, "textContent")) proto = Object.getPrototypeOf(proto)
+    const original = Object.getOwnPropertyDescriptor(proto!, "textContent")!
+    let reads = 0
+    let depth = 0
+    Object.defineProperty(proto!, "textContent", {
+      ...original,
+      get() {
+        if (depth === 0) reads++
+        depth++
+        try {
+          return original.get!.call(this)
+        } finally {
+          depth--
+        }
+      },
+    })
+    try {
+      scanJobPage()
+    } finally {
+      Object.defineProperty(proto!, "textContent", original)
+    }
+    const scannedElements = document.querySelectorAll("h2, p, div").length
+    expect(reads).toBe(scannedElements)
   })
 })
 

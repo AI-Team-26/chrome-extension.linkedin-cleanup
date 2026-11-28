@@ -26,19 +26,60 @@ let highlightWordList = defaultHighlightWords
 
 export type AboutTheJob = { heading: HTMLElement; section: HTMLDivElement }
 
-// The "About the job" title is an H2 or P; the section box is N parents above it.
-// This scans every H2 and P on the page, so callers should find once and share the result.
-function findAboutTheJob(root: ParentNode): AboutTheJob | null {
-  for (const heading of root.querySelectorAll<HTMLElement>("h2, p")) {
-    if (heading.textContent?.trim() !== ABOUT_THE_JOB) continue
-    let section: HTMLElement | null = heading
-    for (let level = 0; level < ABOUT_THE_JOB_PARENT_BOX_LEVEL && section; level++) section = section.parentElement
-    if (section instanceof HTMLDivElement) return { heading, section }
-  }
-  return null
+// Everything one cleanup pass needs from the page.
+export type JobPageScan = {
+  aboutTheJob: AboutTheJob | null
+  boxesToHide: HTMLDivElement[]
+  profileBoxes: HTMLElement[]
 }
 
-export function expandJobDescription(found: AboutTheJob | null = findAboutTheJob(document)): void {
+// One selector covering every element whose text the cleanup checks: the "About the job"
+// heading (H2 or P) and the elements named by hideBoxRules.
+const scanSelector = ["h2", "p", ...hideBoxRules.map((rule) => rule.selector)].join(", ")
+
+// A plain tag selector is compared by tag name in the scan loop: calling matches()
+// on every element of the page costs more than the scan itself.
+const ruleTags = hideBoxRules.map((rule) => (/^[a-z]+$/i.test(rule.selector) ? rule.selector.toUpperCase() : null))
+
+// Read the page text once: walk the text-relevant elements in a single loop and collect
+// all cleanup targets. The profile-and-resume lookup needs no text, so it stays a plain query.
+export function scanJobPage(root: ParentNode = document): JobPageScan {
+  let aboutTheJob: AboutTheJob | null = null
+  const ruleMatches: HTMLElement[][] = hideBoxRules.map(() => [])
+  for (const el of root.querySelectorAll<HTMLElement>(scanSelector)) {
+    const tag = el.tagName
+    const text = el.textContent?.trim() ?? ""
+    // The "About the job" title is an H2 or P; the section box is N parents above it.
+    if (!aboutTheJob && (tag === "H2" || tag === "P") && text === ABOUT_THE_JOB) {
+      let section: HTMLElement | null = el
+      for (let level = 0; level < ABOUT_THE_JOB_PARENT_BOX_LEVEL && section; level++) section = section.parentElement
+      if (section instanceof HTMLDivElement) aboutTheJob = { heading: el, section }
+    }
+    for (let i = 0; i < hideBoxRules.length; i++) {
+      const rule = hideBoxRules[i]
+      const matchesRule = ruleTags[i] ? tag === ruleTags[i] : el.matches(rule.selector)
+      if (!matchesRule) continue
+      if (rule.atStart ? text.startsWith(rule.text) : text.includes(rule.text)) ruleMatches[i].push(el)
+    }
+  }
+  // Per rule, only the innermost matching element counts, so a big container
+  // holding the same text is left alone. The box to hide is parentLevel parents above it.
+  const boxesToHide: HTMLDivElement[] = []
+  ruleMatches.forEach((matches, i) => {
+    for (const el of matches) {
+      if (matches.some((other) => other !== el && el.contains(other))) continue
+      let box: HTMLElement | null = el
+      for (let level = 0; level < hideBoxRules[i].parentLevel && box; level++) box = box.parentElement
+      if (box instanceof HTMLDivElement) boxesToHide.push(box)
+    }
+  })
+  const profileBoxes = Array.from(
+    root.querySelectorAll<HTMLElement>(`[data-component-key^="${PROFILE_AND_RESUME_COMPONENT_KEY}"]`),
+  )
+  return { aboutTheJob, boxesToHide, profileBoxes }
+}
+
+export function expandJobDescription(found: AboutTheJob | null = scanJobPage(document).aboutTheJob): void {
   if (!found) return
   for (const button of found.section.querySelectorAll("button")) {
     if (button.dataset.expandClicked) continue
@@ -54,7 +95,7 @@ export function expandJobDescription(found: AboutTheJob | null = findAboutTheJob
 }
 
 // Highlight the "About the job" heading and the section box around it.
-export function highlightJobDescription(found: AboutTheJob | null = findAboutTheJob(document)): void {
+export function highlightJobDescription(found: AboutTheJob | null = scanJobPage(document).aboutTheJob): void {
   if (!found) return
   found.heading.style.color = colors.highlight
   found.section.style.backgroundColor = colors.jobDescriptionBackground
@@ -86,42 +127,35 @@ function hide(el: HTMLElement): void {
   el.before(marker)
 }
 
-// Hide the boxes listed in hideBoxRules. For each rule, only the innermost
-// matching element counts, so a big container holding the same text is left alone.
 // Only a div is hidden, so a shallow match can never take out body or html.
+function hideFoundBoxes(boxes: HTMLDivElement[]): void {
+  for (const box of boxes) hide(box)
+}
+
 export function hideBoxes(root: ParentNode = document): void {
-  for (const rule of hideBoxRules) {
-    const matches = Array.from(root.querySelectorAll<HTMLElement>(rule.selector)).filter((el) => {
-      const text = el.textContent?.trim() ?? ""
-      return rule.atStart ? text.startsWith(rule.text) : text.includes(rule.text)
-    })
-    for (const el of matches) {
-      if (matches.some((other) => other !== el && el.contains(other))) continue
-      let box: HTMLElement | null = el
-      for (let level = 0; level < rule.parentLevel && box; level++) box = box.parentElement
-      if (box instanceof HTMLDivElement) hide(box)
-    }
+  hideFoundBoxes(scanJobPage(root).boxesToHide)
+}
+
+// Shrink the profile-and-resume boxes so they take less vertical space.
+function shrinkProfileBoxes(boxes: HTMLElement[]): void {
+  for (const box of boxes) {
+    box.style.fontSize = PROFILE_AND_RESUME_FONT_SIZE
+    box.style.padding = PROFILE_AND_RESUME_PADDING
   }
 }
 
-// Shrink the profile-and-resume box so it takes less vertical space.
 export function reduceProfileAndResumeBox(root: ParentNode = document): void {
-  for (const div of root.querySelectorAll<HTMLDivElement>(
-    `[data-component-key^="${PROFILE_AND_RESUME_COMPONENT_KEY}"]`,
-  )) {
-    div.style.fontSize = PROFILE_AND_RESUME_FONT_SIZE
-    div.style.padding = PROFILE_AND_RESUME_PADDING
-  }
+  shrinkProfileBoxes(scanJobPage(root).profileBoxes)
 }
 
 function cleanUpJobPages(): void {
   if (!location.pathname.startsWith(jobsPathPrefix)) return
-  const found = findAboutTheJob(document)
-  expandJobDescription(found)
-  highlightJobDescription(found)
-  hideBoxes()
-  reduceProfileAndResumeBox()
-  if (found) highlightWords(found.section, highlightWordList)
+  const scan = scanJobPage(document)
+  expandJobDescription(scan.aboutTheJob)
+  highlightJobDescription(scan.aboutTheJob)
+  hideFoundBoxes(scan.boxesToHide)
+  shrinkProfileBoxes(scan.profileBoxes)
+  if (scan.aboutTheJob) highlightWords(scan.aboutTheJob.section, highlightWordList)
 }
 
 cleanUpJobPages()
@@ -129,7 +163,7 @@ cleanUpJobPages()
 // Use a new word list: remove the old marks, then mark again.
 function applyHighlightWordList(words: string[]): void {
   highlightWordList = words
-  const section = findAboutTheJob(document)?.section
+  const section = scanJobPage(document).aboutTheJob?.section
   if (section) unhighlightWords(section)
   cleanUpJobPages()
 }

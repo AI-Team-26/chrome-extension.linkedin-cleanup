@@ -8,6 +8,7 @@
 
 ## Done
 
+- [feat/14_single_scan_all_steps] One text scan per cleanup pass finds all cleanup targets; each element's text is read once.
 - [feat/11_single_document_scan] Find the "About the job" section once per cleanup pass instead of three full document scans.
 
 - [feat/08_highlight_words] Highlight user words in "About the job"; list saved via options page (PRs 8a/8b/8c).
