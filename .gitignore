@@ -1,0 +1,6 @@
+node_modules/
+dist/
+agent_build/
+
+# CorelDraw backup file
+graphics/Backup_of_**.cdr

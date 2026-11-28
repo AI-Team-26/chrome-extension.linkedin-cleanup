@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Chrome Extension Template",
+  "description": "Chrome extension template.",
+  "version": "__VERSION__",
+  "icons": {
+    "128": "images/icon.png"
+  },
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "128": "images/icon_popup.png"
+    }
+  }
+}
