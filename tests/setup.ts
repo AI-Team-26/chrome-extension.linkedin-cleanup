@@ -1,5 +1,5 @@
 // Fake of the chrome.storage API so the content script can run in tests.
-// set() fires the onChanged listeners like the real API does.
+// set() fires the onChanged listeners like chrome.storage does.
 import { vi } from "vitest"
 
 const stored: Record<string, unknown> = {}
@@ -9,7 +9,7 @@ vi.stubGlobal("chrome", {
   storage: {
     sync: {
       get(defaults: Record<string, unknown>) {
-        // The real API serializes values, so callers never share array references.
+        // Deep copy: editing the returned values must not change the stored data. chrome.storage also returns copies, never shared references.
         return Promise.resolve(structuredClone({ ...defaults, ...stored }))
       },
       set(items: Record<string, unknown>) {
