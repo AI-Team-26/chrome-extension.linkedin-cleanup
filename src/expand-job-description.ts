@@ -1,5 +1,5 @@
 // Content script for LinkedIn job pages. It expands the job description
-// by clicking the "more" button (a button with a span ending in "more"),
+// by clicking the "more" button inside the "About the job" section only,
 // highlights the description text and its "About the job" heading,
 // and hides the "See how you compare to ... applicants" box behind a tiny red REMOVED text.
 // With DEBUG on, boxes that would be hidden get a red border instead.
@@ -16,8 +16,22 @@ import {
   compareApplicantParentLevel,
 } from "./constants"
 
+// The "About the job" heading sits in its own div; the description is the div right after it.
+function findAboutTheJob(root: ParentNode): { heading: HTMLElement; description: Element | null } | null {
+  for (const div of root.querySelectorAll("div")) {
+    const heading = Array.from(div.children).find(
+      (child): child is HTMLElement =>
+        child instanceof HTMLElement && child.textContent?.trim().toLowerCase() === ABOUT_THE_JOB,
+    )
+    if (heading) return { heading, description: div.nextElementSibling }
+  }
+  return null
+}
+
 export function expandJobDescription(root: ParentNode = document): void {
-  for (const button of root.querySelectorAll("button")) {
+  const description = findAboutTheJob(root)?.description
+  if (!(description instanceof HTMLDivElement)) return
+  for (const button of description.querySelectorAll("button")) {
     if (button.dataset.expandClicked) continue
     const hasMore = Array.from(button.querySelectorAll("span")).some((span) =>
       /more$/i.test(span.textContent?.trim() ?? ""),
@@ -32,20 +46,15 @@ export function expandJobDescription(root: ParentNode = document): void {
 
 // Find the "About the job" heading and highlight the div that follows it.
 export function highlightJobDescription(root: ParentNode = document): void {
-  for (const div of root.querySelectorAll("div")) {
-    const heading = Array.from(div.children).find(
-      (child): child is HTMLElement =>
-        child instanceof HTMLElement && child.textContent?.trim().toLowerCase() === ABOUT_THE_JOB,
-    )
-    if (!heading) continue
-    heading.style.color = colors.highlight
-    const description = div.nextElementSibling
-    if (description instanceof HTMLDivElement) {
-      description.style.backgroundColor = colors.jobDescriptionBackground
-      description.style.border = colors.jobDescriptionBorder
-      description.style.borderRadius = jobDescriptionRadius
-      description.style.padding = jobDescriptionPadding
-    }
+  const section = findAboutTheJob(root)
+  if (!section) return
+  section.heading.style.color = colors.highlight
+  const description = section.description
+  if (description instanceof HTMLDivElement) {
+    description.style.backgroundColor = colors.jobDescriptionBackground
+    description.style.border = colors.jobDescriptionBorder
+    description.style.borderRadius = jobDescriptionRadius
+    description.style.padding = jobDescriptionPadding
   }
 }
 

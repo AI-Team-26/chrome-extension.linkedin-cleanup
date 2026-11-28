@@ -28,15 +28,20 @@ describe("expandJobDescription", () => {
     document.body.innerHTML = ""
   })
 
+  // The more button only counts when it is inside the description div after the heading.
+  function pageWithDescription(buttons: string, outside = ""): void {
+    document.body.innerHTML = `<div><h2>About the job</h2></div><div id="desc">${buttons}</div>${outside}`
+  }
+
   it("clicks a button whose span says more", () => {
-    document.body.innerHTML = "<button><span>more</span></button>"
+    pageWithDescription("<button><span>more</span></button>")
     const clicks = countClicks(document.querySelector("button")!)
     expandJobDescription()
     expect(clicks()).toBe(1)
   })
 
   it("clicks each button only once", () => {
-    document.body.innerHTML = "<button><span>more</span></button>"
+    pageWithDescription("<button><span>more</span></button>")
     const clicks = countClicks(document.querySelector("button")!)
     expandJobDescription()
     expandJobDescription()
@@ -44,11 +49,11 @@ describe("expandJobDescription", () => {
   })
 
   it("matches text ending with more, ignoring case and leading symbols", () => {
-    document.body.innerHTML = `
+    pageWithDescription(`
             <button id="a"><span>…more</span></button>
             <button id="b"><span>Show More</span></button>
             <button id="c"><span>  more  </span></button>
-        `
+        `)
     const counters = ["a", "b", "c"].map((id) => countClicks(document.getElementById(id)!))
     expandJobDescription()
     for (const clicks of counters) {
@@ -57,16 +62,30 @@ describe("expandJobDescription", () => {
   })
 
   it("leaves other buttons alone", () => {
-    document.body.innerHTML = `
+    pageWithDescription(`
             <button id="a">more</button>
             <button id="b"><span>less</span></button>
             <button id="c"><span>moreover</span></button>
-        `
+        `)
     const counters = ["a", "b", "c"].map((id) => countClicks(document.getElementById(id)!))
     expandJobDescription()
     for (const clicks of counters) {
       expect(clicks()).toBe(0)
     }
+  })
+
+  it("ignores more buttons outside the About the job description", () => {
+    pageWithDescription("<p>Text</p>", '<div><button id="outside"><span>…more</span></button></div>')
+    const clicks = countClicks(document.getElementById("outside")!)
+    expandJobDescription()
+    expect(clicks()).toBe(0)
+  })
+
+  it("does nothing when there is no About the job section", () => {
+    document.body.innerHTML = "<button><span>more</span></button>"
+    const clicks = countClicks(document.querySelector("button")!)
+    expandJobDescription()
+    expect(clicks()).toBe(0)
   })
 })
 
