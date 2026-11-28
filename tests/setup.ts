@@ -9,13 +9,14 @@ vi.stubGlobal("chrome", {
   storage: {
     sync: {
       get(defaults: Record<string, unknown>) {
-        return Promise.resolve({ ...defaults, ...stored })
+        // The real API serializes values, so callers never share array references.
+        return Promise.resolve(structuredClone({ ...defaults, ...stored }))
       },
       set(items: Record<string, unknown>) {
         const changes: Record<string, chrome.storage.StorageChange> = {}
         for (const [key, value] of Object.entries(items)) {
-          changes[key] = { oldValue: stored[key], newValue: value }
-          stored[key] = value
+          changes[key] = { oldValue: stored[key], newValue: structuredClone(value) }
+          stored[key] = structuredClone(value)
         }
         for (const listener of listeners) listener(changes, "sync")
         return Promise.resolve()

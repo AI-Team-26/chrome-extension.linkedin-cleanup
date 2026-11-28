@@ -6,9 +6,6 @@
   Identify the DIV that has an element with text starting exactly with "Your profile and resume" and reduce all its text to 9pt and the padding to 3px.
   Actually, the DIV element has a property "componentkey" that starts by "JobMatchRef_", use this.
 
-- Feature 8c [feat/08c_highlight_words_options] Plain HTML+TS options page (new Vite entry) to add/remove/save highlight words,
-  opened via extension icon right-click Options. Depends on PR for 8b.
-
 - Feature 9 - Hide the box with a P that hast text content starting by "Unlock hiring insights "
 
 - Feature 11 - If there are multiple full scan of the document, try to use only one and call the relevant finction for performance reasons
@@ -16,6 +13,8 @@
 - Feature 12 | Move "People you can reach out to" box below the "About the job" box
 
 ## Done
+
+- [feat/08_highlight_words] Highlight user words in "About the job"; list saved via options page (PRs 8a/8b/8c).
 
 - [feat/05_remove_popup] Remove the unused popup.
 - [feat/03_highlight_job_description] Highlight job description.

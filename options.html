@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>LinkedIn Cleanup Options</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        max-width: 400px;
+        margin: 2rem auto;
+      }
+      li {
+        margin: 4px 0;
+      }
+      li button {
+        margin-left: 8px;
+      }
+      #status {
+        margin-left: 8px;
+        color: green;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Highlight words</h1>
+    <p>These words get highlighted inside the "About the job" section.</p>
+    <ul id="word-list"></ul>
+    <input id="new-word" type="text" placeholder="e.g. Java, .net, Rust" />
+    <button id="add-word">Add</button>
+    <p>
+      <button id="save-words">Save</button>
+      <span id="status"></span>
+    </p>
+    <script type="module" src="/src/options.ts"></script>
+  </body>
+</html>

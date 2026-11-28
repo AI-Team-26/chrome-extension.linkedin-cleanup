@@ -10,11 +10,7 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       input: {
-        "expand-job-description": resolve(rootDir, "src/expand-job-description.ts"),
-      },
-      output: {
-        // Scripts referenced by manifest.json must have stable names
-        entryFileNames: (chunk) => (chunk.name === "expand-job-description" ? "[name].js" : "assets/[name]-[hash].js"),
+        options: resolve(rootDir, "options.html"),
       },
     },
   },
