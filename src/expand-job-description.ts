@@ -38,8 +38,7 @@ export function findAboutTheJob(root: ParentNode): AboutTheJobSection | null {
   return null
 }
 
-export function expandJobDescription(found: AboutTheJobSection | null): void {
-  if (!found) return
+export function expandJobDescription(found: AboutTheJobSection): void {
   for (const button of found.section.querySelectorAll("button")) {
     if (button.dataset.expandClicked) continue
     const hasMore = Array.from(button.querySelectorAll("span")).some((span) =>
@@ -54,8 +53,7 @@ export function expandJobDescription(found: AboutTheJobSection | null): void {
 }
 
 // Highlight the "About the job" heading and the section box around it.
-export function highlightJobDescription(found: AboutTheJobSection | null): void {
-  if (!found) return
+export function highlightJobDescription(found: AboutTheJobSection): void {
   found.heading.style.color = colors.highlight
   found.section.style.backgroundColor = colors.jobDescriptionBackground
   found.section.style.border = colors.jobDescriptionBorder
@@ -117,11 +115,13 @@ export function reduceProfileAndResumeBox(root: ParentNode = document): void {
 function cleanUpJobPages(): void {
   if (!location.pathname.startsWith(jobsPathPrefix)) return
   const found = findAboutTheJob(document)
-  expandJobDescription(found)
-  highlightJobDescription(found)
+  if (found) {
+    expandJobDescription(found)
+    highlightJobDescription(found)
+    highlightWords(found.section, highlightWordList)
+  }
   hideBoxes()
   reduceProfileAndResumeBox()
-  if (found) highlightWords(found.section, highlightWordList)
 }
 
 cleanUpJobPages()
