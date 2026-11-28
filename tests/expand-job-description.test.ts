@@ -1,4 +1,13 @@
-import { beforeEach, describe, expect, it } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+
+// DEBUG is a const, so tests control it through a mock of the constants module.
+const mock = vi.hoisted(() => ({ debug: false }))
+vi.mock("../src/constants", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../src/constants")>()),
+  get DEBUG() {
+    return mock.debug
+  },
+}))
 import { colors, jobDescriptionPadding, jobDescriptionRadius } from "../src/constants"
 import {
   expandJobDescription,
@@ -107,6 +116,7 @@ describe("highlightJobDescription", () => {
 describe("removeCompareApplicantsBox", () => {
   beforeEach(() => {
     document.body.innerHTML = ""
+    mock.debug = false
   })
 
   it("removes the whole box, including nested text and buttons", () => {
@@ -151,5 +161,64 @@ describe("removeCompareApplicantsBox", () => {
     document.body.innerHTML = "<div id=keep>see how you compare to over 100 others</div>"
     removeCompareApplicantsBox()
     expect(document.getElementById("keep")).not.toBeNull()
+  })
+
+  it("matches text without the word over", () => {
+    document.body.innerHTML = "<div id=box>See how you compare to 100 other applicants</div>"
+    removeCompareApplicantsBox()
+    expect(document.getElementById("box")).toBeNull()
+  })
+
+  it("keeps a big container that starts with the box text", () => {
+    const longText = "job description ".repeat(50)
+    document.body.innerHTML = `
+            <div id="page">
+                <div id="box">See how you compare to over 100 other applicants</div>
+                <div>About the job ${longText}</div>
+            </div>
+        `
+    removeCompareApplicantsBox()
+    expect(document.getElementById("box")).toBeNull()
+    expect(document.getElementById("page")).not.toBeNull()
+    expect(document.body.textContent).toContain("About the job")
+  })
+
+  describe("with DEBUG on", () => {
+    beforeEach(() => {
+      mock.debug = true
+    })
+
+    it("keeps the box and marks it with a red border", () => {
+      document.body.innerHTML = `
+                <div id="box">
+                    <div><h2>See how you compare to over 100 other applicants</h2></div>
+                    <button>Try Premium</button>
+                </div>
+            `
+      removeCompareApplicantsBox()
+      const box = document.getElementById("box")!
+      expect(box).not.toBeNull()
+      expect(box.style.border).toBe(colors.debugBorder)
+      expect(document.body.textContent).toContain("See how you compare")
+    })
+
+    it("leaves other divs without a border", () => {
+      document.body.innerHTML = "<div id=keep>Applicants: See how you compare to over 100 others</div>"
+      removeCompareApplicantsBox()
+      expect(document.getElementById("keep")!.style.border).toBe("")
+    })
+
+    it("does not mark a big container that starts with the box text", () => {
+      const longText = "job description ".repeat(50)
+      document.body.innerHTML = `
+                <div id="page">
+                    <div id="box">See how you compare to over 100 other applicants</div>
+                    <div>About the job ${longText}</div>
+                </div>
+            `
+      removeCompareApplicantsBox()
+      expect(document.getElementById("page")!.style.border).toBe("")
+      expect(document.getElementById("box")!.style.border).toBe(colors.debugBorder)
+    })
   })
 })

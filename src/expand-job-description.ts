@@ -1,11 +1,14 @@
 // Content script for LinkedIn job pages. It expands the job description
 // by clicking the "more" button (a button with a span ending in "more"),
 // highlights the description text and its "About the job" heading,
-// and removes the "See how you compare to over ... applicants" box.
+// and removes the "See how you compare to ... applicants" box.
+// With DEBUG on, boxes that would be removed get a red border instead.
 
 import {
   ABOUT_THE_JOB,
   colors,
+  compareBoxMaxTextLength,
+  DEBUG,
   jobDescriptionPadding,
   jobDescriptionRadius,
   jobsPathPrefix,
@@ -45,11 +48,23 @@ export function highlightJobDescription(root: ParentNode = document): void {
   }
 }
 
-// Remove the box whose text starts exactly with "See how you compare to over".
+function remove(el: HTMLElement): void {
+  if (DEBUG) {
+    el.style.border = colors.debugBorder
+  } else {
+    el.remove()
+  }
+}
+
+// Remove the box whose text starts exactly with "See how you compare to ".
 // Matching divs are nested, so removing the first (outermost) match removes the whole box.
+// The text length cap keeps big containers out: when the card is their first content,
+// their text starts with the same words but is much longer.
+// With DEBUG on, every matching div gets a red border, including the nested ones.
 export function removeCompareApplicantsBox(root: ParentNode = document): void {
   for (const div of root.querySelectorAll("div")) {
-    if (div.textContent?.trim().startsWith(SEE_HOW_YOU_COMPARE)) div.remove()
+    const text = div.textContent?.trim() ?? ""
+    if (text.startsWith(SEE_HOW_YOU_COMPARE) && text.length <= compareBoxMaxTextLength) remove(div)
   }
 }
 
