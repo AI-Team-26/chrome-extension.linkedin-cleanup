@@ -17,6 +17,8 @@
 
 - Feature 11 - If there are multiple full scan of the document, try to use only one and call the relevant finction for performance reasons
 
+- Feature 12 | Move "People you can reach out to" box below the "About the job" box
+
 ## Done
 
 - [feat/03_highlight_job_description] Highlight job description.
