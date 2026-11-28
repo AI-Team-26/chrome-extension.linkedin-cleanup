@@ -6,9 +6,12 @@
   "icons": {
     "128": "images/icon.png"
   },
-  "background": {
-    "service_worker": "service-worker.js"
-  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.linkedin.com/*"],
+      "js": ["expand-job-description.js"]
+    }
+  ],
   "action": {
     "default_popup": "popup.html",
     "default_icon": {

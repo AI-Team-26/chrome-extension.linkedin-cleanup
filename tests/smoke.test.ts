@@ -11,7 +11,6 @@ describe("manifest", () => {
 
   it("is a valid Manifest V3", () => {
     expect(manifest.manifest_version).toBe(3)
-    expect(manifest.background.service_worker).toBe("service-worker.js")
     expect(manifest.action.default_popup).toBe("popup.html")
   })
 })

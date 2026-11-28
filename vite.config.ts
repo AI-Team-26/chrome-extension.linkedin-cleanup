@@ -11,11 +11,11 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(rootDir, "popup.html"),
-        "service-worker": resolve(rootDir, "src/service-worker.ts"),
+        "expand-job-description": resolve(rootDir, "src/expand-job-description.ts"),
       },
       output: {
-        // The service worker must have a stable name referenced by manifest.json
-        entryFileNames: (chunk) => (chunk.name === "service-worker" ? "[name].js" : "assets/[name]-[hash].js"),
+        // Scripts referenced by manifest.json must have stable names
+        entryFileNames: (chunk) => (chunk.name === "expand-job-description" ? "[name].js" : "assets/[name]-[hash].js"),
       },
     },
   },

@@ -1,10 +1,10 @@
-# Chrome Extension Template
+# Chrome Extension - LinkedIn Cleanup
 
+[![Release](https://github.com/AI-Team-26/chrome-extension.linkedin-cleanup/actions/workflows/main.yml/badge.svg)](https://github.com/AI-Team-26/chrome-extension.linkedin-cleanup/actions/workflows/main.yml)
 
-[![Release](https://github.com/AI-Team-26/template.chrome-extension/actions/workflows/main.yml/badge.svg)](https://github.com/AI-Team-26/template.chrome-extension/actions/workflows/main.yml)
+Chrome extension to show the full job description and remove annoying stuff from the page.
 
-
-Tool for edit the SVG: https://svg.design/editor  
+Tool for edit the SVG: https://svg.design/editor
 
 ## Features
 
@@ -26,7 +26,7 @@ Tool for edit the SVG: https://svg.design/editor
 ### From source
 
 1. Download or clone this repository.
-2. Run `pnpm build`, if it works you will have a `dist` folder.
+2. Run `pnpm build:local`, if it works you will have a `dist` folder.
 3. Open `chrome://extensions` in Chrome.
 4. Enable **Developer mode** (top right).
 5. Click **Load unpacked** and select the `dist` folder.
@@ -36,7 +36,6 @@ Tool for edit the SVG: https://svg.design/editor
 The extension provides:
 
 - A **popup UI** that displays a greeting message when you click the extension icon.
-- A **background service worker** (Manifest V3) that logs on load.
 
 No user data is collected or sent externally.
 
@@ -48,7 +47,7 @@ This extension does not collect, store, or transmit any personal data. It uses C
 
 ```bash
 pnpm install          # Install dependencies
-pnpm build            # Build to dist/
+pnpm build:local      # Build to dist/ with a local date/time version, for testing unpacked in Chrome
 pnpm test             # Run the test suite
 pnpm lint             # Lint with ESLint
 pnpm format           # Format with Prettier
@@ -56,14 +55,13 @@ pnpm format           # Format with Prettier
 
 **Project layout:**
 
-| Path                    | Description                    |
-| ----------------------- | ------------------------------ |
-| `src/manifest.json`     | Manifest V3 config             |
-| `src/popup.html`        | Popup entry point              |
-| `src/popup-main.ts`     | Popup logic                    |
-| `src/service-worker.ts` | Background service worker      |
-| `tests/smoke.test.ts`   | Smoke tests (manifest + popup) |
-| `vite.config.ts`        | Vite bundler config            |
+| Path                  | Description                    |
+| --------------------- | ------------------------------ |
+| `src/manifest.json`   | Manifest V3 config             |
+| `src/popup.html`      | Popup entry point              |
+| `src/popup-main.ts`   | Popup logic                    |
+| `tests/smoke.test.ts` | Smoke tests (manifest + popup) |
+| `vite.config.ts`      | Vite bundler config            |
 
 Build artifacts land in `dist/`, which you can load as an unpacked extension via `chrome://extensions`.
 

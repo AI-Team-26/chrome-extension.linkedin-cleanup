@@ -6,6 +6,7 @@
   "packageManager": "pnpm@12.4.2",
   "scripts": {
     "build": "tsc --noEmit && vite build && cp src/manifest.json dist/manifest.json",
+    "build:local": "tsc --noEmit && vite build && node scripts/prepare-local-dist.mjs",
     "test": "vitest run",
     "lint": "eslint .",
     "format": "prettier --write .",
