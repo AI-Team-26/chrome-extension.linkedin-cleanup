@@ -16,7 +16,10 @@ import {
   hideBoxRules,
   defaultHighlightWords,
 } from "./constants"
-import { highlightWords } from "./highlight-words"
+import { highlightWords, unhighlightWords } from "./highlight-words"
+
+// The words to highlight; replaced by the user's saved list once storage is read.
+let highlightWordList = defaultHighlightWords
 
 // The "About the job" title is an H2 or P; the section box is N parents above it.
 function findAboutTheJob(root: ParentNode): { heading: HTMLElement; section: HTMLDivElement } | null {
@@ -104,10 +107,28 @@ function cleanUpJobPages(): void {
   hideBoxes()
   // TODO: find the section once and share it across all cleanup steps.
   const section = findAboutTheJob(document)?.section
-  if (section) highlightWords(section, defaultHighlightWords)
+  if (section) highlightWords(section, highlightWordList)
 }
 
 cleanUpJobPages()
+
+// Use a new word list: remove the old marks, then mark again.
+function applyHighlightWordList(words: string[]): void {
+  highlightWordList = words
+  const section = findAboutTheJob(document)?.section
+  if (section) unhighlightWords(section)
+  cleanUpJobPages()
+}
+
+chrome.storage.sync.get({ highlightWords: defaultHighlightWords }).then((stored) => {
+  applyHighlightWordList(stored.highlightWords as string[])
+})
+
+// Saved edits apply live without a page reload.
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "sync" || !changes.highlightWords) return
+  applyHighlightWordList((changes.highlightWords.newValue as string[] | undefined) ?? defaultHighlightWords)
+})
 
 // LinkedIn swaps content without page reloads, so watch for new nodes and text changes.
 new MutationObserver(cleanUpJobPages).observe(document.body, { childList: true, subtree: true, characterData: true })

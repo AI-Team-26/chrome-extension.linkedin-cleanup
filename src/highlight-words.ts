@@ -48,3 +48,13 @@ export function highlightWords(root: ParentNode, words: string[]): void {
     node.replaceWith(fragment)
   }
 }
+
+// Removes the marked spans so a changed word list can be applied fresh.
+export function unhighlightWords(root: ParentNode): void {
+  for (const span of Array.from(root.querySelectorAll("span[data-word-highlighted]"))) {
+    const parent = span.parentNode
+    span.replaceWith(span.textContent ?? "")
+    // Merge the split text nodes so whole words match again.
+    parent?.normalize()
+  }
+}
