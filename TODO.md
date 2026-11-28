@@ -15,11 +15,12 @@
 
 - Feature 9 - Hide the box with a P that hast text content starting by "Unlock hiring insights "
 
-- Bug 10 - The "more" button is the one in the "About the job", only that one.
-
 - Feature 11 - If there are multiple full scan of the document, try to use only one and call the relevant finction for performance reasons
+
+- Feature 12 | Move "People you can reach out to" box below the "About the job" box
 
 ## Done
 
 - [feat/03_highlight_job_description] Highlight job description.
 - [feat/04_remove_compare_applicants] Remove the "See how you compare to over ... applicants" box.
+- [fix/10_more_button_about_the_job] Click the "more" button only inside "About the job".
