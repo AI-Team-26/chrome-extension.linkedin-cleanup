@@ -2,7 +2,7 @@
 // by clicking the "more" button (a button with a span ending in "more"),
 // and highlights the description text and its "About the job" heading.
 
-import { aboutTheJobText, colors, jobsPathPrefix } from "./constants"
+import { ABOUT_THE_JOB, colors, jobsPathPrefix } from "./constants"
 
 export function expandJobDescription(root: ParentNode = document): void {
   for (const button of root.querySelectorAll("button")) {
@@ -18,16 +18,17 @@ export function expandJobDescription(root: ParentNode = document): void {
   }
 }
 
+// Find the "About the job" heading and highlight the div that follows it.
 export function highlightJobDescription(root: ParentNode = document): void {
   for (const div of root.querySelectorAll("div")) {
     const heading = Array.from(div.children).find(
       (child): child is HTMLElement =>
-        child instanceof HTMLElement && child.textContent?.trim().toLowerCase() === aboutTheJobText,
+        child instanceof HTMLElement && child.textContent?.trim().toLowerCase() === ABOUT_THE_JOB,
     )
     if (!heading) continue
     heading.style.color = colors.highlight
-    const description = div.querySelector("p")
-    if (description) {
+    const description = div.nextElementSibling
+    if (description instanceof HTMLDivElement) {
       description.style.backgroundColor = colors.jobDescriptionBackground
       description.style.border = colors.jobDescriptionBorder
     }

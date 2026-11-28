@@ -60,32 +60,38 @@ describe("highlightJobDescription", () => {
     document.body.innerHTML = ""
   })
 
-  it("styles the description and the heading", () => {
-    document.body.innerHTML = "<div><h2>About the job</h2><p>We are looking for...</p></div>"
+  it("styles the next div and the heading", () => {
+    document.body.innerHTML = "<div><h2>About the job</h2></div><div id=desc>We are looking for...</div>"
     highlightJobDescription()
     const heading = document.querySelector("h2")!
-    const description = document.querySelector("p")!
+    const description = document.getElementById("desc")!
     expect(heading.style.color).toBe(colors.highlight)
     expect(description.style.backgroundColor).toBe(colors.jobDescriptionBackground)
     expect(description.style.border).toBe(colors.jobDescriptionBorder)
   })
 
   it("matches the heading ignoring case and extra spaces", () => {
-    document.body.innerHTML = "<div><h2>  About The Job  </h2><p>Text</p></div>"
+    document.body.innerHTML = "<div><h2>  About The Job  </h2></div><div id=desc>Text</div>"
     highlightJobDescription()
-    expect(document.querySelector("p")!.style.border).toBe(colors.jobDescriptionBorder)
+    expect(document.getElementById("desc")!.style.border).toBe(colors.jobDescriptionBorder)
   })
 
-  it("leaves other divs and paragraphs alone", () => {
-    document.body.innerHTML = "<div><h2>Other section</h2><p>Text</p></div><p>Outside</p>"
+  it("leaves other divs alone", () => {
+    document.body.innerHTML = "<div><h2>Other section</h2></div><div>Text</div>"
     highlightJobDescription()
-    for (const p of document.querySelectorAll("p")) {
-      expect(p.style.border).toBe("")
-      expect(p.style.backgroundColor).toBe("")
+    for (const div of document.querySelectorAll("div")) {
+      expect(div.style.border).toBe("")
+      expect(div.style.backgroundColor).toBe("")
     }
   })
 
-  it("colors the heading even when there is no paragraph yet", () => {
+  it("ignores a next sibling that is not a div", () => {
+    document.body.innerHTML = "<div><h2>About the job</h2></div><p>Text</p>"
+    highlightJobDescription()
+    expect(document.querySelector("p")!.style.border).toBe("")
+  })
+
+  it("colors the heading even when there is no next div yet", () => {
     document.body.innerHTML = "<div><h2>About the job</h2></div>"
     highlightJobDescription()
     expect(document.querySelector("h2")!.style.color).toBe(colors.highlight)
