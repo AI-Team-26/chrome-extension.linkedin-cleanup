@@ -1,7 +1,7 @@
 // Colors and page texts used to clean up LinkedIn job pages.
 
 export const colors = {
-  jobDescriptionBackground: "#ffffdd",
+  jobDescriptionBackground: "#e5f4fd",
   jobDescriptionBorder: "2px solid #d13100",
   highlight: "#d13100",
 }

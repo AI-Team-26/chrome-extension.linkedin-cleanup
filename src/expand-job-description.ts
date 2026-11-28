@@ -31,6 +31,8 @@ export function highlightJobDescription(root: ParentNode = document): void {
     if (description instanceof HTMLDivElement) {
       description.style.backgroundColor = colors.jobDescriptionBackground
       description.style.border = colors.jobDescriptionBorder
+      description.style.borderRadius = "3px"
+      description.style.padding = "3px"
     }
   }
 }

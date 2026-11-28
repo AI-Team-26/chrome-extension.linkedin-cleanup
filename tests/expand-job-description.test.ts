@@ -68,6 +68,8 @@ describe("highlightJobDescription", () => {
     expect(heading.style.color).toBe(colors.highlight)
     expect(description.style.backgroundColor).toBe(colors.jobDescriptionBackground)
     expect(description.style.border).toBe(colors.jobDescriptionBorder)
+    expect(description.style.borderRadius).toBe("3px")
+    expect(description.style.padding).toBe("3px")
   })
 
   it("matches the heading ignoring case and extra spaces", () => {
