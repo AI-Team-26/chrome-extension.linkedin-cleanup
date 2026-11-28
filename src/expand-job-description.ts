@@ -1,8 +1,16 @@
 // Content script for LinkedIn job pages. It expands the job description
 // by clicking the "more" button (a button with a span ending in "more"),
-// and highlights the description text and its "About the job" heading.
+// highlights the description text and its "About the job" heading,
+// and removes the "See how you compare to over ... applicants" box.
 
-import { ABOUT_THE_JOB, colors, jobDescriptionPadding, jobDescriptionRadius, jobsPathPrefix } from "./constants"
+import {
+  ABOUT_THE_JOB,
+  colors,
+  jobDescriptionPadding,
+  jobDescriptionRadius,
+  jobsPathPrefix,
+  SEE_HOW_YOU_COMPARE,
+} from "./constants"
 
 export function expandJobDescription(root: ParentNode = document): void {
   for (const button of root.querySelectorAll("button")) {
@@ -37,10 +45,19 @@ export function highlightJobDescription(root: ParentNode = document): void {
   }
 }
 
+// Remove the box whose text starts exactly with "See how you compare to over".
+// Matching divs are nested, so removing the first (outermost) match removes the whole box.
+export function removeCompareApplicantsBox(root: ParentNode = document): void {
+  for (const div of root.querySelectorAll("div")) {
+    if (div.textContent?.trim().startsWith(SEE_HOW_YOU_COMPARE)) div.remove()
+  }
+}
+
 function cleanUpJobPages(): void {
   if (!location.pathname.startsWith(jobsPathPrefix)) return
   expandJobDescription()
   highlightJobDescription()
+  removeCompareApplicantsBox()
 }
 
 cleanUpJobPages()

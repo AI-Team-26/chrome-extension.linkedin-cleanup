@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import { colors, jobDescriptionPadding, jobDescriptionRadius } from "../src/constants"
-import { expandJobDescription, highlightJobDescription } from "../src/expand-job-description"
+import {
+  expandJobDescription,
+  highlightJobDescription,
+  removeCompareApplicantsBox,
+} from "../src/expand-job-description"
 
 function countClicks(button: HTMLElement): () => number {
   let clicks = 0
@@ -97,5 +101,55 @@ describe("highlightJobDescription", () => {
     document.body.innerHTML = "<div><h2>About the job</h2></div>"
     highlightJobDescription()
     expect(document.querySelector("h2")!.style.color).toBe(colors.highlight)
+  })
+})
+
+describe("removeCompareApplicantsBox", () => {
+  beforeEach(() => {
+    document.body.innerHTML = ""
+  })
+
+  it("removes the whole box, including nested text and buttons", () => {
+    document.body.innerHTML = `
+            <div id="box">
+                <div><h2>See how you compare to over 100 other applicants</h2><p>Applicant insights</p></div>
+                <button>Try Premium</button>
+            </div>
+        `
+    removeCompareApplicantsBox()
+    expect(document.getElementById("box")).toBeNull()
+    expect(document.body.textContent!.trim()).toBe("")
+  })
+
+  it("keeps content before and after the box", () => {
+    document.body.innerHTML = `
+            <div>
+                <p>Job title</p>
+                <div id="box">See how you compare to over 100 other applicants</div>
+                <p>About the job</p>
+            </div>
+        `
+    removeCompareApplicantsBox()
+    expect(document.getElementById("box")).toBeNull()
+    expect(document.body.textContent).toContain("Job title")
+    expect(document.body.textContent).toContain("About the job")
+  })
+
+  it("matches text with extra spaces around it", () => {
+    document.body.innerHTML = "<div id=box>  See how you compare to over 100 other applicants  </div>"
+    removeCompareApplicantsBox()
+    expect(document.getElementById("box")).toBeNull()
+  })
+
+  it("leaves divs where the phrase is not at the start", () => {
+    document.body.innerHTML = "<div id=keep>Applicants: See how you compare to over 100 others</div>"
+    removeCompareApplicantsBox()
+    expect(document.getElementById("keep")).not.toBeNull()
+  })
+
+  it("matches the exact case only", () => {
+    document.body.innerHTML = "<div id=keep>see how you compare to over 100 others</div>"
+    removeCompareApplicantsBox()
+    expect(document.getElementById("keep")).not.toBeNull()
   })
 })

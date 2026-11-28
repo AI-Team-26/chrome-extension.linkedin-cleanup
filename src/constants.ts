@@ -10,5 +10,6 @@ export const jobDescriptionRadius = "5px"
 export const jobDescriptionPadding = "5px"
 
 export const ABOUT_THE_JOB = "about the job"
+export const SEE_HOW_YOU_COMPARE = "See how you compare to over"
 export const PROFILE_AND_RESUME = "Your profile and resume"
 export const jobsPathPrefix = "/jobs/"
