@@ -2,8 +2,6 @@
 
 ## Backlog
 
-- Feature 5 - Remove the popup, not used.
-
 - Feature 6 - Remove parent DIV of element with the text contains "Is this information helpful?"
 
 - Feature 7 - Reduce used space by "PROFILE_AND_RESUME" box
@@ -21,6 +19,7 @@
 
 ## Done
 
+- [feat/05_remove_popup] Remove the unused popup.
 - [feat/03_highlight_job_description] Highlight job description.
 - [feat/04_remove_compare_applicants] Remove the "See how you compare to over ... applicants" box.
 - [fix/10_more_button_about_the_job] Click the "more" button only inside "About the job".

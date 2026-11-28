@@ -46,13 +46,11 @@ pnpm format           # Format with Prettier
 
 **Project layout:**
 
-| Path                  | Description                    |
-| --------------------- | ------------------------------ |
-| `src/manifest.json`   | Manifest V3 config             |
-| `src/popup.html`      | Popup entry point              |
-| `src/popup-main.ts`   | Popup logic                    |
-| `tests/smoke.test.ts` | Smoke tests (manifest + popup) |
-| `vite.config.ts`      | Vite bundler config            |
+| Path                  | Description            |
+| --------------------- | ---------------------- |
+| `src/manifest.json`   | Manifest V3 config     |
+| `tests/smoke.test.ts` | Smoke tests (manifest) |
+| `vite.config.ts`      | Vite bundler config    |
 
 Build artifacts land in `dist/`, which you can load as an unpacked extension via `chrome://extensions`.
 
