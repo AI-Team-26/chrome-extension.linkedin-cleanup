@@ -4,6 +4,10 @@
   "description": "Show the job and remove annoying stuff from the page.",
   "version": "__VERSION__",
   "permissions": ["storage"],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
   "icons": {
     "128": "images/icon.png"
   },

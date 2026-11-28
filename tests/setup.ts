@@ -1,5 +1,5 @@
 // Fake of the chrome.storage API so the content script can run in tests.
-// set() fires the onChanged listeners like the real API does.
+// set() fires the onChanged listeners like chrome.storage does.
 import { vi } from "vitest"
 
 const stored: Record<string, unknown> = {}
@@ -9,13 +9,14 @@ vi.stubGlobal("chrome", {
   storage: {
     sync: {
       get(defaults: Record<string, unknown>) {
-        return Promise.resolve({ ...defaults, ...stored })
+        // Deep copy: editing the returned values must not change the stored data. chrome.storage also returns copies, never shared references.
+        return Promise.resolve(structuredClone({ ...defaults, ...stored }))
       },
       set(items: Record<string, unknown>) {
         const changes: Record<string, chrome.storage.StorageChange> = {}
         for (const [key, value] of Object.entries(items)) {
-          changes[key] = { oldValue: stored[key], newValue: value }
-          stored[key] = value
+          changes[key] = { oldValue: stored[key], newValue: structuredClone(value) }
+          stored[key] = structuredClone(value)
         }
         for (const listener of listeners) listener(changes, "sync")
         return Promise.resolve()
