@@ -7,4 +7,5 @@ export const colors = {
 }
 
 export const ABOUT_THE_JOB = "about the job"
+export const PROFILE_AND_RESUME = "Your profile and resume"
 export const jobsPathPrefix = "/jobs/"

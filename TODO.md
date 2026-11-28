@@ -8,6 +8,9 @@
 
 - Feature 6 - Remove parent DIV of element with the text contains "Is this information helpful?"
 
+- Feature 7 - Reduce used space by "PROFILE_AND_RESUME" box
+  Identify the DIV that has an element with text starting exactly with "Your profile and resume" and reduce all its text to 9pt and the padding to 3px.
+
 ## Done
 
 - [main] Content script on LinkedIn job pages: expand the job description.
