@@ -7,13 +7,13 @@
 import {
   DEBUG,
   colors,
-  ABOUT_THE_JOB,
-  boxToRemoveParentLevels,
+  ABOUT_THE_JOB,  
   jobsPathPrefix,
   removedTextFontSize,
   jobDescriptionPadding,
   jobDescriptionRadius,
   SEE_HOW_YOU_COMPARE,
+  compareApplicantParentLevel,
 } from "./constants"
 
 export function expandJobDescription(root: ParentNode = document): void {
@@ -49,7 +49,7 @@ export function highlightJobDescription(root: ParentNode = document): void {
   }
 }
 
-// Hide the element and put a tiny red REMOVED text in its place, centered.
+// Hide the element and put a tiny HIDDEN text in its place, centered.
 // Click the text to show or hide the element.
 function hide(el: HTMLElement): void {
   if (DEBUG) {
@@ -60,9 +60,9 @@ function hide(el: HTMLElement): void {
   if (el.dataset.hidden) return
   el.dataset.hidden = "true"
   const marker = document.createElement("div")
-  marker.textContent = "REMOVED"
-  marker.style.color = colors.removedText
-  marker.style.fontSize = removedTextFontSize
+  marker.textContent = "HIDDEN"
+  marker.style.color = colors.hideBoxText
+  marker.style.fontSize = hideBoxTextFontSize
   marker.style.textAlign = "center"
   marker.style.cursor = "pointer"
   marker.addEventListener("click", () => {
@@ -79,7 +79,7 @@ export function hideCompareApplicantsBox(root: ParentNode = document): void {
   for (const p of root.querySelectorAll("p")) {
     if (!p.textContent?.trim().startsWith(SEE_HOW_YOU_COMPARE)) continue
     let box: HTMLElement | null = p
-    for (let level = 0; level < boxToRemoveParentLevels && box; level++) box = box.parentElement
+    for (let level = 0; level < compareApplicantParentLevel && box; level++) box = box.parentElement
     if (box instanceof HTMLDivElement) hide(box)
   }
 }
