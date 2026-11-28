@@ -23,4 +23,16 @@ export const ABOUT_THE_JOB_PARENT_BOX_LEVEL = 2 // The box to remove is this man
 export const SEE_HOW_YOU_COMPARE = "See how you compare to "
 export const SEE_HOW_YOU_COMPARE_PARENT_BOX_LEVEL = 4 // The box to remove is this many parents above it.
 
+export const IS_THIS_INFORMATION_HELPFUL = "Is this information helpful?"
+
 export const PROFILE_AND_RESUME = "Your profile and resume"
+
+// Each rule hides a box on the job page: find the innermost element matching
+// the selector whose text matches, then hide the DIV that many parents above it.
+export type HideBoxRule = { text: string; atStart: boolean; selector: string; parentLevel: number }
+
+export const hideBoxRules: HideBoxRule[] = [
+  { text: SEE_HOW_YOU_COMPARE, atStart: true, selector: "p", parentLevel: SEE_HOW_YOU_COMPARE_PARENT_BOX_LEVEL },
+  // The innermost DIV holding this text is the parent box of the text element.
+  { text: IS_THIS_INFORMATION_HELPFUL, atStart: false, selector: "div", parentLevel: 0 },
+]

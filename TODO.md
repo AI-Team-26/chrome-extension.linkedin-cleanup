@@ -4,8 +4,6 @@
 
 - Feature 5 - Remove the popup, not used.
 
-- Feature 6 - Remove parent DIV of element with the text contains "Is this information helpful?"
-
 - Feature 7 - Reduce used space by "PROFILE_AND_RESUME" box
   Identify the DIV that has an element with text starting exactly with "Your profile and resume" and reduce all its text to 9pt and the padding to 3px.
   Actually, the DIV element has a property "componentkey" that starts by "JobMatchRef_", use this.
@@ -24,3 +22,4 @@
 - [feat/03_highlight_job_description] Highlight job description.
 - [feat/04_remove_compare_applicants] Remove the "See how you compare to over ... applicants" box.
 - [fix/10_more_button_about_the_job] Click the "more" button only inside "About the job".
+- [feat/06_hide_helpful_info_box] Hide the "Is this information helpful?" box.

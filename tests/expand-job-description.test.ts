@@ -18,7 +18,7 @@ import {
   jobDescriptionPadding,
   jobDescriptionRadius,
 } from "../src/constants"
-import { expandJobDescription, highlightJobDescription, hideCompareApplicantsBox } from "../src/expand-job-description"
+import { expandJobDescription, highlightJobDescription, hideBoxes } from "../src/expand-job-description"
 
 function countClicks(button: HTMLElement): () => number {
   let clicks = 0
@@ -126,7 +126,7 @@ describe("highlightJobDescription", () => {
   })
 })
 
-describe("hideCompareApplicantsBox", () => {
+describe("hideBoxes: compare applicants box", () => {
   const TEXT = "See how you compare to over 100 other applicants"
 
   beforeEach(() => {
@@ -152,7 +152,7 @@ describe("hideCompareApplicantsBox", () => {
 
   it("hides the box above the P and puts a HIDDEN text in its place", () => {
     pageWithBox(boxWithText(TEXT, "box", "<button>Try Premium</button>"))
-    hideCompareApplicantsBox()
+    hideBoxes()
     const box = document.getElementById("box")!
     expect(box.style.display).toBe("none")
     const marker = markerOf(box)
@@ -164,7 +164,7 @@ describe("hideCompareApplicantsBox", () => {
 
   it("clicks the HIDDEN text to show the box again, and again to hide it", () => {
     pageWithBox(boxWithText(TEXT))
-    hideCompareApplicantsBox()
+    hideBoxes()
     const box = document.getElementById("box")!
     const marker = markerOf(box)
     marker.click()
@@ -175,14 +175,14 @@ describe("hideCompareApplicantsBox", () => {
 
   it("adds only one HIDDEN text when called again", () => {
     pageWithBox(boxWithText(TEXT))
-    hideCompareApplicantsBox()
-    hideCompareApplicantsBox()
+    hideBoxes()
+    hideBoxes()
     expect(document.querySelectorAll("#page > div")).toHaveLength(2) // marker + box
   })
 
   it("keeps content before and after the box", () => {
     pageWithBox(`<p>Job title</p>${boxWithText(TEXT)}<p>About the job</p>`)
-    hideCompareApplicantsBox()
+    hideBoxes()
     expect(document.getElementById("box")!.style.display).toBe("none")
     expect(document.body.textContent).toContain("Job title")
     expect(document.body.textContent).toContain("About the job")
@@ -190,38 +190,38 @@ describe("hideCompareApplicantsBox", () => {
 
   it("matches text with extra spaces around it", () => {
     pageWithBox(boxWithText(`  ${TEXT}  `))
-    hideCompareApplicantsBox()
+    hideBoxes()
     expect(document.getElementById("box")!.style.display).toBe("none")
   })
 
   it("leaves boxes where the phrase is not at the start", () => {
     pageWithBox(boxWithText(`Applicants: ${TEXT}`, "keep"))
-    hideCompareApplicantsBox()
+    hideBoxes()
     expect(document.getElementById("keep")!.style.display).toBe("")
   })
 
   it("matches the exact case only", () => {
     pageWithBox(boxWithText(TEXT.toLowerCase(), "keep"))
-    hideCompareApplicantsBox()
+    hideBoxes()
     expect(document.getElementById("keep")!.style.display).toBe("")
   })
 
   it("matches text without the word over", () => {
     pageWithBox(boxWithText("See how you compare to 100 other applicants"))
-    hideCompareApplicantsBox()
+    hideBoxes()
     expect(document.getElementById("box")!.style.display).toBe("none")
   })
 
   it("keeps a big container that starts with the box text visible", () => {
     pageWithBox(`${boxWithText(TEXT)}<div>About the job ${"job description ".repeat(50)}</div>`)
-    hideCompareApplicantsBox()
+    hideBoxes()
     expect(document.getElementById("box")!.style.display).toBe("none")
     expect(document.getElementById("page")!.style.display).toBe("")
   })
 
   it("hides nothing when the P has too few parents above it", () => {
     document.body.innerHTML = `<p>${TEXT}</p>`
-    hideCompareApplicantsBox()
+    hideBoxes()
     expect(document.body.querySelector("div")).toBeNull()
   })
 
@@ -232,7 +232,7 @@ describe("hideCompareApplicantsBox", () => {
 
     it("keeps the box visible and marks it with a red border", () => {
       pageWithBox(boxWithText(TEXT, "box", "<button>Try Premium</button>"))
-      hideCompareApplicantsBox()
+      hideBoxes()
       const box = document.getElementById("box")!
       expect(box.style.display).toBe("")
       expect(box.style.border).toBe(colors.debugBorder)
@@ -241,15 +241,86 @@ describe("hideCompareApplicantsBox", () => {
 
     it("leaves other divs without a border", () => {
       pageWithBox(boxWithText(`Applicants: ${TEXT}`, "keep"))
-      hideCompareApplicantsBox()
+      hideBoxes()
       expect(document.getElementById("keep")!.style.border).toBe("")
     })
 
     it("does not mark the big container around the box", () => {
       pageWithBox(`${boxWithText(TEXT)}<div>About the job ${"job description ".repeat(50)}</div>`)
-      hideCompareApplicantsBox()
+      hideBoxes()
       expect(document.getElementById("page")!.style.border).toBe("")
       expect(document.getElementById("box")!.style.border).toBe(colors.debugBorder)
     })
+  })
+})
+
+describe("hideBoxes: helpful information box", () => {
+  const TEXT = "Is this information helpful?"
+
+  beforeEach(() => {
+    document.body.innerHTML = ""
+    mock.debug = false
+  })
+
+  it("hides the parent DIV of the element with the text", () => {
+    document.body.innerHTML = `<div id="page"><div id="box"><span>${TEXT}</span><button>Yes</button><button>No</button></div></div>`
+    hideBoxes()
+    const box = document.getElementById("box")!
+    expect(box.style.display).toBe("none")
+    const marker = box.previousElementSibling as HTMLElement
+    expect(marker.textContent).toBe("HIDDEN")
+    expect(document.getElementById("page")!.style.display).toBe("")
+  })
+
+  it("matches the text inside a longer sentence", () => {
+    document.body.innerHTML = `<div id="box"><p>Thanks! ${TEXT} Choose yes or no.</p></div>`
+    hideBoxes()
+    expect(document.getElementById("box")!.style.display).toBe("none")
+  })
+
+  it("hides only the parent DIV of the text element, not the bigger containers", () => {
+    document.body.innerHTML = `<div id="outer"><div id="box"><div id="parent"><p>${TEXT}</p></div></div><p>Other content</p></div>`
+    hideBoxes()
+    expect(document.getElementById("parent")!.style.display).toBe("none")
+    expect(document.getElementById("box")!.style.display).toBe("")
+    expect(document.getElementById("outer")!.style.display).toBe("")
+  })
+
+  it("clicks the HIDDEN text to show the box again", () => {
+    document.body.innerHTML = `<div id="box"><p>${TEXT}</p></div>`
+    hideBoxes()
+    const box = document.getElementById("box")!
+    const marker = box.previousElementSibling as HTMLElement
+    marker.click()
+    expect(box.style.display).toBe("")
+  })
+
+  it("adds only one HIDDEN text when called again", () => {
+    document.body.innerHTML = `<div id="page"><div id="box"><p>${TEXT}</p></div></div>`
+    hideBoxes()
+    hideBoxes()
+    expect(document.querySelectorAll("#page > div")).toHaveLength(2) // marker + box
+  })
+
+  it("leaves boxes without the text alone", () => {
+    document.body.innerHTML = `<div id="keep"><p>Is this job helpful?</p></div>`
+    hideBoxes()
+    expect(document.getElementById("keep")!.style.display).toBe("")
+  })
+
+  it("does nothing when the text is not inside a DIV", () => {
+    document.body.innerHTML = `<p>${TEXT}</p>`
+    hideBoxes()
+    expect(document.querySelector("div")).toBeNull()
+    expect(document.querySelector("p")!.style.display).toBe("")
+  })
+
+  it("with DEBUG on, keeps the box visible and marks it with a red border", () => {
+    mock.debug = true
+    document.body.innerHTML = `<div id="box"><p>${TEXT}</p></div>`
+    hideBoxes()
+    const box = document.getElementById("box")!
+    expect(box.style.display).toBe("")
+    expect(box.style.border).toBe(colors.debugBorder)
   })
 })
