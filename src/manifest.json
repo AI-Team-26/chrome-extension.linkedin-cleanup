@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Chrome Extension Template",
-  "description": "Chrome extension template.",
+  "name": "Chrome Extension LInkedIn cleanup",
+  "description": "Show the job and remove annoying stuff from the page.",
   "version": "__VERSION__",
   "icons": {
     "128": "images/icon.png"

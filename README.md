@@ -1,9 +1,10 @@
 # Chrome Extension Template
 
-A minimal template for building Chrome extensions (Manifest V3).
-Start from this repository, replace the placeholder content, and ship your own extension.
 
 [![Release](https://github.com/AI-Team-26/template.chrome-extension/actions/workflows/main.yml/badge.svg)](https://github.com/AI-Team-26/template.chrome-extension/actions/workflows/main.yml)
+
+
+Tool for edit the SVG: https://svg.design/editor  
 
 ## Features
 
