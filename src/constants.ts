@@ -1,7 +1,7 @@
 // Colors and page texts used to clean up LinkedIn job pages.
 
 export const colors = {
-  jobDescriptionBackground: "#e5f4fd",
+  jobDescriptionBackground: "#e8f2f8",
   jobDescriptionBorder: "2px solid #d13100",
   highlight: "#d13100",
   debugBorder: "2px solid red",
@@ -17,5 +17,5 @@ export const jobsPathPrefix = "/jobs/"
 export const ABOUT_THE_JOB = "about the job"
 export const SEE_HOW_YOU_COMPARE = "See how you compare to "
 // The card text is in a P element; the box to remove is this many parents above it.
-export const boxToRemoveParentLevels = 2
+export const boxToRemoveParentLevels = 3
 export const PROFILE_AND_RESUME = "Your profile and resume"

@@ -119,15 +119,15 @@ describe("removeCompareApplicantsBox", () => {
     mock.debug = false
   })
 
-  // The card text is in a P; the box to remove is two parents above it.
+  // The card text is in a P; the box to remove is three parents above it.
   function pageWithBox(inner: string): void {
     document.body.innerHTML = `<div id="page">${inner}</div>`
   }
 
-  it("removes the div two parents above the P, with all its content", () => {
+  it("removes the div three parents above the P, with all its content", () => {
     pageWithBox(`
             <div id="box">
-                <div><p>See how you compare to over 100 other applicants</p></div>
+                <div><div><p>See how you compare to over 100 other applicants</p></div></div>
                 <button>Try Premium</button>
             </div>
         `)
@@ -139,7 +139,7 @@ describe("removeCompareApplicantsBox", () => {
   it("keeps content before and after the box", () => {
     pageWithBox(`
             <p>Job title</p>
-            <div id="box"><div><p>See how you compare to over 100 other applicants</p></div></div>
+            <div id="box"><div><div><p>See how you compare to over 100 other applicants</p></div></div></div>
             <p>About the job</p>
         `)
     removeCompareApplicantsBox()
@@ -149,32 +149,32 @@ describe("removeCompareApplicantsBox", () => {
   })
 
   it("matches text with extra spaces around it", () => {
-    pageWithBox("<div id=box><div><p>  See how you compare to over 100 other applicants  </p></div></div>")
+    pageWithBox("<div id=box><div><div><p>  See how you compare to over 100 other applicants  </p></div></div></div>")
     removeCompareApplicantsBox()
     expect(document.getElementById("box")).toBeNull()
   })
 
   it("leaves boxes where the phrase is not at the start", () => {
-    pageWithBox("<div id=keep><div><p>Applicants: See how you compare to over 100 others</p></div></div>")
+    pageWithBox("<div id=keep><div><div><p>Applicants: See how you compare to over 100 others</p></div></div></div>")
     removeCompareApplicantsBox()
     expect(document.getElementById("keep")).not.toBeNull()
   })
 
   it("matches the exact case only", () => {
-    pageWithBox("<div id=keep><div><p>see how you compare to over 100 others</p></div></div>")
+    pageWithBox("<div id=keep><div><div><p>see how you compare to over 100 others</p></div></div></div>")
     removeCompareApplicantsBox()
     expect(document.getElementById("keep")).not.toBeNull()
   })
 
   it("matches text without the word over", () => {
-    pageWithBox("<div id=box><div><p>See how you compare to 100 other applicants</p></div></div>")
+    pageWithBox("<div id=box><div><div><p>See how you compare to 100 other applicants</p></div></div></div>")
     removeCompareApplicantsBox()
     expect(document.getElementById("box")).toBeNull()
   })
 
   it("keeps a big container that starts with the box text", () => {
     pageWithBox(`
-            <div id="box"><div><p>See how you compare to over 100 other applicants</p></div></div>
+            <div id="box"><div><div><p>See how you compare to over 100 other applicants</p></div></div></div>
             <div>About the job ${"job description ".repeat(50)}</div>
         `)
     removeCompareApplicantsBox()
@@ -183,7 +183,7 @@ describe("removeCompareApplicantsBox", () => {
     expect(document.body.textContent).toContain("About the job")
   })
 
-  it("removes nothing when the P has fewer than two parents above it", () => {
+  it("removes nothing when the P has fewer than three parents above it", () => {
     document.body.innerHTML = "<p>See how you compare to over 100 other applicants</p>"
     removeCompareApplicantsBox()
     expect(document.body.querySelector("p")).not.toBeNull()
@@ -197,7 +197,7 @@ describe("removeCompareApplicantsBox", () => {
     it("keeps the box and marks it with a red border", () => {
       pageWithBox(`
                 <div id="box">
-                    <div><p>See how you compare to over 100 other applicants</p></div>
+                    <div><div><p>See how you compare to over 100 other applicants</p></div></div>
                     <button>Try Premium</button>
                 </div>
             `)
@@ -209,14 +209,14 @@ describe("removeCompareApplicantsBox", () => {
     })
 
     it("leaves other divs without a border", () => {
-      pageWithBox("<div id=keep><div><p>Applicants: See how you compare to over 100 others</p></div></div>")
+      pageWithBox("<div id=keep><div><div><p>Applicants: See how you compare to over 100 others</p></div></div></div>")
       removeCompareApplicantsBox()
       expect(document.getElementById("keep")!.style.border).toBe("")
     })
 
     it("does not mark the big container around the box", () => {
       pageWithBox(`
-                <div id="box"><div><p>See how you compare to over 100 other applicants</p></div></div>
+                <div id="box"><div><div><p>See how you compare to over 100 other applicants</p></div></div></div>
                 <div>About the job ${"job description ".repeat(50)}</div>
             `)
       removeCompareApplicantsBox()
