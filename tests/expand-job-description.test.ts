@@ -20,6 +20,7 @@ import {
 } from "../src/constants"
 import {
   expandJobDescription,
+  findAboutTheJob,
   highlightJobDescription,
   hideBoxes,
   reduceProfileAndResumeBox,
@@ -44,15 +45,15 @@ describe("expandJobDescription", () => {
   it("clicks a button whose span says more", () => {
     pageWithDescription(MORE_BUTTON_HTML)
     const clicks = countClicks(document.querySelector("button")!)
-    expandJobDescription()
+    expandJobDescription(findAboutTheJob(document))
     expect(clicks()).toBe(1)
   })
 
   it("clicks each button only once", () => {
     pageWithDescription(MORE_BUTTON_HTML)
     const clicks = countClicks(document.querySelector("button")!)
-    expandJobDescription()
-    expandJobDescription()
+    expandJobDescription(findAboutTheJob(document))
+    expandJobDescription(findAboutTheJob(document))
     expect(clicks()).toBe(1)
   })
 
@@ -63,7 +64,7 @@ describe("expandJobDescription", () => {
             ${MORE_BUTTON_HTML.replace(" more", " moreover")}
         `)
     const counters = Array.from(document.querySelectorAll("button")).map(countClicks)
-    expandJobDescription()
+    expandJobDescription(findAboutTheJob(document))
     for (const clicks of counters) {
       expect(clicks()).toBe(0)
     }
@@ -72,14 +73,14 @@ describe("expandJobDescription", () => {
   it("ignores more buttons outside the About the job section", () => {
     pageWithDescription("<p>Text</p>", `<div id="outside">${MORE_BUTTON_HTML}</div>`)
     const clicks = countClicks(document.querySelector("#outside button")!)
-    expandJobDescription()
+    expandJobDescription(findAboutTheJob(document))
     expect(clicks()).toBe(0)
   })
 
   it("does nothing when there is no About the job section", () => {
     document.body.innerHTML = MORE_BUTTON_HTML
     const clicks = countClicks(document.querySelector("button")!)
-    expandJobDescription()
+    expandJobDescription(findAboutTheJob(document))
     expect(clicks()).toBe(0)
   })
 })
@@ -91,7 +92,7 @@ describe("highlightJobDescription", () => {
 
   it("styles the section box and the heading", () => {
     document.body.innerHTML = "<div id=box><div><h2>About the job</h2></div><div>We are looking for...</div></div>"
-    highlightJobDescription()
+    highlightJobDescription(findAboutTheJob(document))
     const heading = document.querySelector("h2")!
     const box = document.getElementById("box")!
     expect(heading.style.color).toBe(colors.highlight)
@@ -103,13 +104,13 @@ describe("highlightJobDescription", () => {
 
   it("works when the heading is a P element", () => {
     document.body.innerHTML = "<div id=box><div><p>About the job</p></div><div>Text</div></div>"
-    highlightJobDescription()
+    highlightJobDescription(findAboutTheJob(document))
     expect(document.getElementById("box")!.style.border).toBe(colors.jobDescriptionBorder)
   })
 
   it("leaves other divs alone", () => {
     document.body.innerHTML = "<div><div><h2>Other section</h2></div><div>Text</div></div>"
-    highlightJobDescription()
+    highlightJobDescription(findAboutTheJob(document))
     for (const div of document.querySelectorAll("div")) {
       expect(div.style.border).toBe("")
       expect(div.style.backgroundColor).toBe("")
@@ -118,14 +119,14 @@ describe("highlightJobDescription", () => {
 
   it("does nothing when there is no div two levels above the heading", () => {
     document.body.innerHTML = "<div><h2>About the job</h2></div>"
-    highlightJobDescription()
+    highlightJobDescription(findAboutTheJob(document))
     expect(document.querySelector("h2")!.style.color).toBe("")
     expect(document.querySelector("div")!.style.border).toBe("")
   })
 
   it("styles the box even when the description is not loaded yet", () => {
     document.body.innerHTML = "<div id=box><div><h2>About the job</h2></div></div>"
-    highlightJobDescription()
+    highlightJobDescription(findAboutTheJob(document))
     expect(document.querySelector("h2")!.style.color).toBe(colors.highlight)
     expect(document.getElementById("box")!.style.border).toBe(colors.jobDescriptionBorder)
   })
