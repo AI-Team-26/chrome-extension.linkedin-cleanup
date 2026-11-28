@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 import { defaultHighlightWords } from "../src/constants"
 import { initOptions } from "../src/options"
 
@@ -68,5 +68,23 @@ describe("options page", () => {
     const stored = await chrome.storage.sync.get({ highlightWords: [] })
     expect(stored.highlightWords).toEqual([...defaultHighlightWords, "Kotlin"])
     expect(document.querySelector("#status")!.textContent).toBe("Saved")
+  })
+
+  it("clears the Saved status when the list changes again", async () => {
+    await setUpPage()
+    document.querySelector<HTMLButtonElement>("#save-words")!.click()
+    await Promise.resolve()
+    expect(document.querySelector("#status")!.textContent).toBe("Saved")
+    document.querySelector<HTMLButtonElement>("#word-list li button")!.click()
+    expect(document.querySelector("#status")!.textContent).toBe("")
+  })
+
+  it("shows Save failed when the storage write fails", async () => {
+    await setUpPage()
+    vi.spyOn(chrome.storage.sync, "set").mockRejectedValueOnce(new Error("quota exceeded"))
+    document.querySelector<HTMLButtonElement>("#save-words")!.click()
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(document.querySelector("#status")!.textContent).toBe("Save failed")
   })
 })

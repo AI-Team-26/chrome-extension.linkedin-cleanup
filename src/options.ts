@@ -14,6 +14,8 @@ export function initOptions(): void {
   let words: string[] = []
 
   const render = (): void => {
+    // The shown list changed, so any earlier save result no longer applies.
+    status.textContent = ""
     list.innerHTML = ""
     for (const word of words) {
       const item = document.createElement("li")
@@ -40,14 +42,18 @@ export function initOptions(): void {
     if (!word || words.some((other) => other.toLowerCase() === word.toLowerCase())) return
     words.push(word)
     input.value = ""
-    status.textContent = ""
     render()
   })
 
   saveButton.addEventListener("click", () => {
-    chrome.storage.sync.set({ highlightWords: words }).then(() => {
-      status.textContent = "Saved"
-    })
+    chrome.storage.sync
+      .set({ highlightWords: words })
+      .then(() => {
+        status.textContent = "Saved"
+      })
+      .catch(() => {
+        status.textContent = "Save failed"
+      })
   })
 }
 
