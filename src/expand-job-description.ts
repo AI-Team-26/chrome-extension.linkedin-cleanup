@@ -2,7 +2,7 @@
 // by clicking the "more" button (a button with a span ending in "more"),
 // and highlights the description text and its "About the job" heading.
 
-import { ABOUT_THE_JOB, colors, jobsPathPrefix } from "./constants"
+import { ABOUT_THE_JOB, colors, jobDescriptionPadding, jobDescriptionRadius, jobsPathPrefix } from "./constants"
 
 export function expandJobDescription(root: ParentNode = document): void {
   for (const button of root.querySelectorAll("button")) {
@@ -31,8 +31,8 @@ export function highlightJobDescription(root: ParentNode = document): void {
     if (description instanceof HTMLDivElement) {
       description.style.backgroundColor = colors.jobDescriptionBackground
       description.style.border = colors.jobDescriptionBorder
-      description.style.borderRadius = "5px"
-      description.style.padding = "5px"
+      description.style.borderRadius = jobDescriptionRadius
+      description.style.padding = jobDescriptionPadding
     }
   }
 }

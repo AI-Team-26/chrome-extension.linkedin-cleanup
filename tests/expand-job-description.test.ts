@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest"
-import { colors } from "../src/constants"
+import { colors, jobDescriptionPadding, jobDescriptionRadius } from "../src/constants"
 import { expandJobDescription, highlightJobDescription } from "../src/expand-job-description"
 
 function countClicks(button: HTMLElement): () => number {
@@ -68,8 +68,8 @@ describe("highlightJobDescription", () => {
     expect(heading.style.color).toBe(colors.highlight)
     expect(description.style.backgroundColor).toBe(colors.jobDescriptionBackground)
     expect(description.style.border).toBe(colors.jobDescriptionBorder)
-    expect(description.style.borderRadius).toBe("3px")
-    expect(description.style.padding).toBe("3px")
+    expect(description.style.borderRadius).toBe(jobDescriptionRadius)
+    expect(description.style.padding).toBe(jobDescriptionPadding)
   })
 
   it("matches the heading ignoring case and extra spaces", () => {

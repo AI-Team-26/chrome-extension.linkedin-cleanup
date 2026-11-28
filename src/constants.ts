@@ -6,6 +6,9 @@ export const colors = {
   highlight: "#d13100",
 }
 
+export const jobDescriptionRadius = "5px"
+export const jobDescriptionPadding = "5px"
+
 export const ABOUT_THE_JOB = "about the job"
 export const PROFILE_AND_RESUME = "Your profile and resume"
 export const jobsPathPrefix = "/jobs/"
