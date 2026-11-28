@@ -2,8 +2,6 @@
 
 ## Backlog
 
-- Feature 6 - Remove parent DIV of element with the text contains "Is this information helpful?"
-
 - Feature 8 - Add a settings section whre user can define preferences. For example words to highlight in the job description.
   The goal is to identify words in the job description and chaneg the color. The words can be defined by the user, for example: Java, .net, Rust, Oracle...
 
@@ -16,6 +14,7 @@
 ## Done
 
 - [feat/07_reduce_profile_resume_box] Reduce used space by "PROFILE_AND_RESUME" box.
+- [feat/06_hide_helpful_info_box] Hide the "Is this information helpful?" box.
 - [feat/05_remove_popup] Remove the unused popup.
 - [feat/03_highlight_job_description] Highlight job description.
 - [feat/04_remove_compare_applicants] Remove the "See how you compare to over ... applicants" box.
