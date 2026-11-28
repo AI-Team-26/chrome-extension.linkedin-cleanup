@@ -8,21 +8,21 @@ import {
   DEBUG,
   colors,
   ABOUT_THE_JOB,
-  aboutTheJobParentLevel,
+  ABOUT_THE_JOB_PARENT_BOX_LEVEL,
   jobsPathPrefix,
   hideBoxTextFontSize,
   jobDescriptionPadding,
   jobDescriptionRadius,
   SEE_HOW_YOU_COMPARE,
-  compareApplicantParentLevel,
+  SEE_HOW_YOU_COMPARE_PARENT_BOX_LEVEL,
 } from "./constants"
 
-// The "About the job" title is an H2 or P; the section box is aboutTheJobParentLevel parents above it.
+// The "About the job" title is an H2 or P; the section box is N parents above it.
 function findAboutTheJob(root: ParentNode): { heading: HTMLElement; section: HTMLDivElement } | null {
   for (const heading of root.querySelectorAll<HTMLElement>("h2, p")) {
-    if (heading.textContent?.trim().toLowerCase() !== ABOUT_THE_JOB) continue
+    if (heading.textContent?.trim() !== ABOUT_THE_JOB) continue
     let section: HTMLElement | null = heading
-    for (let level = 0; level < aboutTheJobParentLevel && section; level++) section = section.parentElement
+    for (let level = 0; level < ABOUT_THE_JOB_PARENT_BOX_LEVEL && section; level++) section = section.parentElement
     if (section instanceof HTMLDivElement) return { heading, section }
   }
   return null
@@ -85,7 +85,7 @@ export function hideCompareApplicantsBox(root: ParentNode = document): void {
   for (const p of root.querySelectorAll("p")) {
     if (!p.textContent?.trim().startsWith(SEE_HOW_YOU_COMPARE)) continue
     let box: HTMLElement | null = p
-    for (let level = 0; level < compareApplicantParentLevel && box; level++) box = box.parentElement
+    for (let level = 0; level < SEE_HOW_YOU_COMPARE_PARENT_BOX_LEVEL && box; level++) box = box.parentElement
     if (box instanceof HTMLDivElement) hide(box)
   }
 }

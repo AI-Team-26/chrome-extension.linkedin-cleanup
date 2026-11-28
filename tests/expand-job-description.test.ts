@@ -13,7 +13,7 @@ vi.mock("../src/constants", async (importOriginal) => ({
 }))
 import {
   colors,
-  compareApplicantParentLevel,
+  SEE_HOW_YOU_COMPARE_PARENT_BOX_LEVEL,
   hideBoxTextFontSize,
   jobDescriptionPadding,
   jobDescriptionRadius,
@@ -134,11 +134,11 @@ describe("hideCompareApplicantsBox", () => {
     mock.debug = false
   })
 
-  // The card text is in a P; the box to hide is compareApplicantParentLevel parents above it.
+  // The card text is in a P; the box to hide is SEE_HOW_YOU_COMPARE_PARENT_BOX_LEVEL parents above it.
   // Build that structure from the constant so the tests follow level changes.
   function boxWithText(text: string, id = "box", extra = ""): string {
     let inner = `<p>${text}</p>`
-    for (let level = 1; level < compareApplicantParentLevel; level++) inner = `<div>${inner}</div>`
+    for (let level = 1; level < SEE_HOW_YOU_COMPARE_PARENT_BOX_LEVEL; level++) inner = `<div>${inner}</div>`
     return `<div id="${id}">${inner}${extra}</div>`
   }
 

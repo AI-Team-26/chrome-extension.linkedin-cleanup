@@ -17,7 +17,7 @@ export const jobDescriptionRadius = "5px"
 export const jobDescriptionPadding = "5px"
 export const jobsPathPrefix = "/jobs/"
 
-export const ABOUT_THE_JOB = "about the job"
+export const ABOUT_THE_JOB = "About the job"
 export const ABOUT_THE_JOB_PARENT_BOX_LEVEL = 2 // The box to remove is this many parents above it.
 
 export const SEE_HOW_YOU_COMPARE = "See how you compare to "
