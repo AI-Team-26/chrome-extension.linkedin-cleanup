@@ -2,19 +2,20 @@
 
 ## Backlog
 
-- Feature 1 - [main] Content script on LinkedIn job pages: color the "more" button red.
-
-- Feature 2 - Extract the build:local package comamnd in a separate script for clarity.
-
-- Feature 3 - Highlight Job description.
-  Find the DIV element that contains a child with the text "About the job".
-  Find the next P element and apply a background color like dirty white and a small border to this element (the job description).
-  Set the text color of "About the job" dark orange red.
-
 - Feature 4 - Remove the "See how you compare to over 100 other applicants" box.
 
 - Feature 5 - Remove the popup, not used.
 
 - Feature 6 - Remove parent DIV of element with the text contains "Is this information helpful?"
 
+- Feature 7 - Reduce used space by "PROFILE_AND_RESUME" box
+  Identify the DIV that has an element with text starting exactly with "Your profile and resume" and reduce all its text to 9pt and the padding to 3px.
+
+- Feature 8 - Add a settings section whre user can define preferences. For example words to highlight in the job description.
+  The goal is to identify words in the job description and chaneg the color. The words can be defined by the user, for example: Java, .net, Rust, Oracle...
+
 ## Done
+
+- [main] Content script on LinkedIn job pages: expand the job description.
+- [main] Extract the build:local command in a separate script.
+- [feat/03_highlight_job_description] Highlight job description.

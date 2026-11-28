@@ -9,6 +9,7 @@ Tool for edit the SVG: https://svg.design/editor
 ## Features
 
 - Expand the job description box on every job that is clicked
+- Highlight the job description
 
 ## Install the extension
 
