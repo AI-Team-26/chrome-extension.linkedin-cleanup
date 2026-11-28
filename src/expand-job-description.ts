@@ -1,6 +1,6 @@
 // Content script for LinkedIn job pages. It expands the job description
 // by clicking the "more" button inside the "About the job" section only,
-// highlights the "About the job" section,
+// highlights the "About the job" section and the user's chosen words inside it,
 // and hides annoying boxes (see hideBoxRules) behind a tiny red HIDDEN text.
 // With DEBUG on, boxes that would be hidden get a red border instead.
 
@@ -14,7 +14,9 @@ import {
   jobDescriptionPadding,
   jobDescriptionRadius,
   hideBoxRules,
+  defaultHighlightWords,
 } from "./constants"
+import { highlightWords } from "./highlight-words"
 
 // The "About the job" title is an H2 or P; the section box is N parents above it.
 function findAboutTheJob(root: ParentNode): { heading: HTMLElement; section: HTMLDivElement } | null {
@@ -100,6 +102,9 @@ function cleanUpJobPages(): void {
   expandJobDescription()
   highlightJobDescription()
   hideBoxes()
+  // TODO: find the section once and share it across all cleanup steps.
+  const section = findAboutTheJob(document)?.section
+  if (section) highlightWords(section, defaultHighlightWords)
 }
 
 cleanUpJobPages()
