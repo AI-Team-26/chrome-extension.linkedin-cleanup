@@ -6,14 +6,65 @@
     <style>
       body {
         font-family: sans-serif;
-        max-width: 400px;
-        margin: 2rem auto;
+        min-width: 350px;
+        max-width: 800px;
+        margin: 1rem auto;
+        padding: 1rem;
+        color: #004985;
+      }
+      h1 {
+        color: #004985;
+      }
+      #word-list {
+        list-style: none;
+        padding: 0;
+        border: 1px solid #b3d7f2;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      #word-list:empty {
+        display: none;
       }
       li {
-        margin: 4px 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 10px;
+      }
+      li:nth-child(even) {
+        background: #eaf4fd;
       }
       li button {
         margin-left: 8px;
+        background: none;
+        border: none;
+        padding: 0 2px;
+        cursor: pointer;
+      }
+      li button:hover {
+        transform: scale(1.25);
+      }
+      input {
+        padding: 6px 10px;
+        border: 1px solid #b3d7f2;
+        border-radius: 6px;
+      }
+      input:focus {
+        outline: 2px solid #1192ff;
+        border-color: #1192ff;
+      }
+      #add-word,
+      #save-words {
+        background: #1192ff;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 7px 16px;
+        cursor: pointer;
+      }
+      #add-word:hover,
+      #save-words:hover {
+        background: #004985;
       }
       #status {
         margin-left: 8px;
