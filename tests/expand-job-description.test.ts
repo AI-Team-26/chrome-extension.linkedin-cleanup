@@ -20,6 +20,7 @@ import {
 } from "../src/constants"
 import {
   expandJobDescription,
+  findAboutTheJob,
   highlightJobDescription,
   hideBoxes,
   reduceProfileAndResumeBox,
@@ -44,15 +45,15 @@ describe("expandJobDescription", () => {
   it("clicks a button whose span says more", () => {
     pageWithDescription(MORE_BUTTON_HTML)
     const clicks = countClicks(document.querySelector("button")!)
-    expandJobDescription()
+    expandJobDescription(findAboutTheJob(document)!)
     expect(clicks()).toBe(1)
   })
 
   it("clicks each button only once", () => {
     pageWithDescription(MORE_BUTTON_HTML)
     const clicks = countClicks(document.querySelector("button")!)
-    expandJobDescription()
-    expandJobDescription()
+    expandJobDescription(findAboutTheJob(document)!)
+    expandJobDescription(findAboutTheJob(document)!)
     expect(clicks()).toBe(1)
   })
 
@@ -61,9 +62,10 @@ describe("expandJobDescription", () => {
             <button>more</button>
             ${MORE_BUTTON_HTML.replace(" more", " less")}
             ${MORE_BUTTON_HTML.replace(" more", " moreover")}
+            ${MORE_BUTTON_HTML.replace(" more", " More")}
         `)
     const counters = Array.from(document.querySelectorAll("button")).map(countClicks)
-    expandJobDescription()
+    expandJobDescription(findAboutTheJob(document)!)
     for (const clicks of counters) {
       expect(clicks()).toBe(0)
     }
@@ -72,15 +74,13 @@ describe("expandJobDescription", () => {
   it("ignores more buttons outside the About the job section", () => {
     pageWithDescription("<p>Text</p>", `<div id="outside">${MORE_BUTTON_HTML}</div>`)
     const clicks = countClicks(document.querySelector("#outside button")!)
-    expandJobDescription()
+    expandJobDescription(findAboutTheJob(document)!)
     expect(clicks()).toBe(0)
   })
 
-  it("does nothing when there is no About the job section", () => {
+  it("finds no section when the page has no About the job heading", () => {
     document.body.innerHTML = MORE_BUTTON_HTML
-    const clicks = countClicks(document.querySelector("button")!)
-    expandJobDescription()
-    expect(clicks()).toBe(0)
+    expect(findAboutTheJob(document)).toBeNull()
   })
 })
 
@@ -91,7 +91,7 @@ describe("highlightJobDescription", () => {
 
   it("styles the section box and the heading", () => {
     document.body.innerHTML = "<div id=box><div><h2>About the job</h2></div><div>We are looking for...</div></div>"
-    highlightJobDescription()
+    highlightJobDescription(findAboutTheJob(document)!)
     const heading = document.querySelector("h2")!
     const box = document.getElementById("box")!
     expect(heading.style.color).toBe(colors.highlight)
@@ -103,31 +103,43 @@ describe("highlightJobDescription", () => {
 
   it("works when the heading is a P element", () => {
     document.body.innerHTML = "<div id=box><div><p>About the job</p></div><div>Text</div></div>"
-    highlightJobDescription()
+    highlightJobDescription(findAboutTheJob(document)!)
     expect(document.getElementById("box")!.style.border).toBe(colors.jobDescriptionBorder)
   })
 
-  it("leaves other divs alone", () => {
+  it("finds no section for other headings", () => {
     document.body.innerHTML = "<div><div><h2>Other section</h2></div><div>Text</div></div>"
-    highlightJobDescription()
-    for (const div of document.querySelectorAll("div")) {
-      expect(div.style.border).toBe("")
-      expect(div.style.backgroundColor).toBe("")
-    }
+    expect(findAboutTheJob(document)).toBeNull()
   })
 
-  it("does nothing when there is no div two levels above the heading", () => {
+  it("finds no section when there is no div two levels above the heading", () => {
     document.body.innerHTML = "<div><h2>About the job</h2></div>"
-    highlightJobDescription()
-    expect(document.querySelector("h2")!.style.color).toBe("")
-    expect(document.querySelector("div")!.style.border).toBe("")
+    expect(findAboutTheJob(document)).toBeNull()
   })
 
   it("styles the box even when the description is not loaded yet", () => {
     document.body.innerHTML = "<div id=box><div><h2>About the job</h2></div></div>"
-    highlightJobDescription()
+    highlightJobDescription(findAboutTheJob(document)!)
     expect(document.querySelector("h2")!.style.color).toBe(colors.highlight)
     expect(document.getElementById("box")!.style.border).toBe(colors.jobDescriptionBorder)
+  })
+})
+
+describe("sharing one found section", () => {
+  beforeEach(() => {
+    document.body.innerHTML = ""
+  })
+
+  it("uses the passed section even when it is not in the document", () => {
+    const section = document.createElement("div")
+    section.innerHTML = `<div><h2>About the job</h2></div>${MORE_BUTTON_HTML}`
+    const heading = section.querySelector<HTMLElement>("h2")!
+    const clicks = countClicks(section.querySelector("button")!)
+    expandJobDescription({ heading, section })
+    highlightJobDescription({ heading, section })
+    expect(clicks()).toBe(1)
+    expect(heading.style.color).toBe(colors.highlight)
+    expect(section.style.border).toBe(colors.jobDescriptionBorder)
   })
 })
 

@@ -4,11 +4,11 @@
 
 - Feature 9 - Hide the box with a P that hast text content starting by "Unlock hiring insights "
 
-- Feature 11 - If there are multiple full scan of the document, try to use only one and call the relevant finction for performance reasons
-
 - Feature 12 | Move "People you can reach out to" box below the "About the job" box
 
 ## Done
+
+- [feat/11_single_document_scan] Find the "About the job" section once per cleanup pass instead of three full document scans.
 
 - [feat/08_highlight_words] Highlight user words in "About the job"; list saved via options page (PRs 8a/8b/8c).
 - [feat/07_reduce_profile_resume_box] Reduce used space by "PROFILE_AND_RESUME" box.
