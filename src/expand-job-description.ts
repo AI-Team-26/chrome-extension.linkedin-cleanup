@@ -7,9 +7,9 @@
 import {
   DEBUG,
   colors,
-  ABOUT_THE_JOB,  
+  ABOUT_THE_JOB,
   jobsPathPrefix,
-  removedTextFontSize,
+  hideBoxTextFontSize,
   jobDescriptionPadding,
   jobDescriptionRadius,
   SEE_HOW_YOU_COMPARE,
