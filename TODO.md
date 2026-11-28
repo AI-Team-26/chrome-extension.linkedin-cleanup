@@ -17,6 +17,4 @@
 
 - Feature 6 - Remove parent DIV of element with the text contains "Is this information helpful?"
 
-
-
 ## Done
