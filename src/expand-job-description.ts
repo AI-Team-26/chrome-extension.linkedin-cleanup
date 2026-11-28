@@ -42,7 +42,7 @@ export function expandJobDescription(found: AboutTheJobSection): void {
   for (const button of found.section.querySelectorAll("button")) {
     if (button.dataset.expandClicked) continue
     const hasMore = Array.from(button.querySelectorAll("span")).some((span) =>
-      /more$/i.test(span.textContent?.trim() ?? ""),
+      /more$/.test(span.textContent?.trim() ?? ""),
     )
     if (hasMore) {
       // Flag before clicking: the click changes the DOM and re-triggers the observer.

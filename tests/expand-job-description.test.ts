@@ -62,6 +62,7 @@ describe("expandJobDescription", () => {
             <button>more</button>
             ${MORE_BUTTON_HTML.replace(" more", " less")}
             ${MORE_BUTTON_HTML.replace(" more", " moreover")}
+            ${MORE_BUTTON_HTML.replace(" more", " More")}
         `)
     const counters = Array.from(document.querySelectorAll("button")).map(countClicks)
     expandJobDescription(findAboutTheJob(document)!)
