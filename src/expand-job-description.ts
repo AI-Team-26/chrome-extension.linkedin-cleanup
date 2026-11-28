@@ -8,6 +8,7 @@ import {
   DEBUG,
   colors,
   ABOUT_THE_JOB,
+  aboutTheJobParentLevel,
   jobsPathPrefix,
   hideBoxTextFontSize,
   jobDescriptionPadding,
@@ -16,11 +17,12 @@ import {
   compareApplicantParentLevel,
 } from "./constants"
 
-// The "About the job" title is an H2 or P; the section box is two levels above it.
+// The "About the job" title is an H2 or P; the section box is aboutTheJobParentLevel parents above it.
 function findAboutTheJob(root: ParentNode): { heading: HTMLElement; section: HTMLDivElement } | null {
   for (const heading of root.querySelectorAll<HTMLElement>("h2, p")) {
     if (heading.textContent?.trim().toLowerCase() !== ABOUT_THE_JOB) continue
-    const section = heading.parentElement?.parentElement
+    let section: HTMLElement | null = heading
+    for (let level = 0; level < aboutTheJobParentLevel && section; level++) section = section.parentElement
     if (section instanceof HTMLDivElement) return { heading, section }
   }
   return null
@@ -42,7 +44,7 @@ export function expandJobDescription(root: ParentNode = document): void {
   }
 }
 
-// Find the "About the job" heading and highlight the section box two levels above it.
+// Find the "About the job" heading and highlight the section box around it.
 export function highlightJobDescription(root: ParentNode = document): void {
   const found = findAboutTheJob(root)
   if (!found) return
