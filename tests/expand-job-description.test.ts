@@ -13,7 +13,7 @@ vi.mock("../src/constants", async (importOriginal) => ({
 }))
 import {
   colors,
-  SEE_HOW_YOU_COMPARE_PARENT_BOX_LEVEL,
+  hideBoxRules,
   hideBoxTextFontSize,
   jobDescriptionPadding,
   jobDescriptionRadius,
@@ -128,17 +128,18 @@ describe("highlightJobDescription", () => {
 
 describe("hideBoxes: compare applicants box", () => {
   const TEXT = "See how you compare to over 100 other applicants"
+  const PARENT_BOX_LEVEL = hideBoxRules.find((rule) => rule.selector === "p")!.parentLevel
 
   beforeEach(() => {
     document.body.innerHTML = ""
     mock.debug = false
   })
 
-  // The card text is in a P; the box to hide is SEE_HOW_YOU_COMPARE_PARENT_BOX_LEVEL parents above it.
-  // Build that structure from the constant so the tests follow level changes.
+  // The card text is in a P; the box to hide is PARENT_BOX_LEVEL parents above it.
+  // Build that structure from the rule so the tests follow level changes.
   function boxWithText(text: string, id = "box", extra = ""): string {
     let inner = `<p>${text}</p>`
-    for (let level = 1; level < SEE_HOW_YOU_COMPARE_PARENT_BOX_LEVEL; level++) inner = `<div>${inner}</div>`
+    for (let level = 1; level < PARENT_BOX_LEVEL; level++) inner = `<div>${inner}</div>`
     return `<div id="${id}">${inner}${extra}</div>`
   }
 
