@@ -131,6 +131,33 @@ describe("highlightJobDescription", () => {
   })
 })
 
+describe("sharing one found section", () => {
+  beforeEach(() => {
+    document.body.innerHTML = ""
+  })
+
+  it("uses the passed section even when it is not in the document", () => {
+    const section = document.createElement("div")
+    section.innerHTML = `<div><h2>About the job</h2></div>${MORE_BUTTON_HTML}`
+    const heading = section.querySelector<HTMLElement>("h2")!
+    const clicks = countClicks(section.querySelector("button")!)
+    expandJobDescription({ heading, section })
+    highlightJobDescription({ heading, section })
+    expect(clicks()).toBe(1)
+    expect(heading.style.color).toBe(colors.highlight)
+    expect(section.style.border).toBe(colors.jobDescriptionBorder)
+  })
+
+  it("does nothing when passed null, even if a section is on the page", () => {
+    document.body.innerHTML = `<div id=box><div><h2>About the job</h2></div>${MORE_BUTTON_HTML}</div>`
+    const clicks = countClicks(document.querySelector("button")!)
+    expandJobDescription(null)
+    highlightJobDescription(null)
+    expect(clicks()).toBe(0)
+    expect(document.querySelector("h2")!.style.color).toBe("")
+  })
+})
+
 describe("reduceProfileAndResumeBox", () => {
   beforeEach(() => {
     document.body.innerHTML = ""

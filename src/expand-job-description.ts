@@ -24,8 +24,11 @@ import { highlightWords, unhighlightWords } from "./highlight-words"
 // The words to highlight; replaced by the user's saved list once storage is read.
 let highlightWordList = defaultHighlightWords
 
+export type AboutTheJob = { heading: HTMLElement; section: HTMLDivElement }
+
 // The "About the job" title is an H2 or P; the section box is N parents above it.
-function findAboutTheJob(root: ParentNode): { heading: HTMLElement; section: HTMLDivElement } | null {
+// This scans every H2 and P on the page, so callers should find once and share the result.
+function findAboutTheJob(root: ParentNode): AboutTheJob | null {
   for (const heading of root.querySelectorAll<HTMLElement>("h2, p")) {
     if (heading.textContent?.trim() !== ABOUT_THE_JOB) continue
     let section: HTMLElement | null = heading
@@ -35,10 +38,9 @@ function findAboutTheJob(root: ParentNode): { heading: HTMLElement; section: HTM
   return null
 }
 
-export function expandJobDescription(root: ParentNode = document): void {
-  const section = findAboutTheJob(root)?.section
-  if (!section) return
-  for (const button of section.querySelectorAll("button")) {
+export function expandJobDescription(found: AboutTheJob | null = findAboutTheJob(document)): void {
+  if (!found) return
+  for (const button of found.section.querySelectorAll("button")) {
     if (button.dataset.expandClicked) continue
     const hasMore = Array.from(button.querySelectorAll("span")).some((span) =>
       /more$/i.test(span.textContent?.trim() ?? ""),
@@ -51,9 +53,8 @@ export function expandJobDescription(root: ParentNode = document): void {
   }
 }
 
-// Find the "About the job" heading and highlight the section box around it.
-export function highlightJobDescription(root: ParentNode = document): void {
-  const found = findAboutTheJob(root)
+// Highlight the "About the job" heading and the section box around it.
+export function highlightJobDescription(found: AboutTheJob | null = findAboutTheJob(document)): void {
   if (!found) return
   found.heading.style.color = colors.highlight
   found.section.style.backgroundColor = colors.jobDescriptionBackground
@@ -115,13 +116,12 @@ export function reduceProfileAndResumeBox(root: ParentNode = document): void {
 
 function cleanUpJobPages(): void {
   if (!location.pathname.startsWith(jobsPathPrefix)) return
-  expandJobDescription()
-  highlightJobDescription()
+  const found = findAboutTheJob(document)
+  expandJobDescription(found)
+  highlightJobDescription(found)
   hideBoxes()
   reduceProfileAndResumeBox()
-  // TODO: find the section once and share it across all cleanup steps.
-  const section = findAboutTheJob(document)?.section
-  if (section) highlightWords(section, highlightWordList)
+  if (found) highlightWords(found.section, highlightWordList)
 }
 
 cleanUpJobPages()
