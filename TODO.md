@@ -2,7 +2,7 @@
 
 ## Backlog
 
-- Feature 8c [feat/08c_highlight_words_options] Plain HTML+TS options page (new Vite entry) to add/remove/save highlight words,
+- Feature 8.3 [feat/08c_highlight_words_options] Plain HTML+TS options page (new Vite entry) to add/remove/save highlight words,
   opened via extension icon right-click Options. Depends on PR for 8b.
 
 - Feature 9 - Hide the box with a P that hast text content starting by "Unlock hiring insights "
@@ -13,6 +13,7 @@
 
 ## Done
 
+- [feat/08b_highlight_words_storage] Highlight words saved in chrome.storage.sync, live updates.
 - [feat/07_reduce_profile_resume_box] Reduce used space by "PROFILE_AND_RESUME" box.
 - [feat/06_hide_helpful_info_box] Hide the "Is this information helpful?" box.
 - [feat/05_remove_popup] Remove the unused popup.
