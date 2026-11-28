@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest"
-import { expandJobDescription } from "../src/expand-job-description"
+import { colors } from "../src/constants"
+import { expandJobDescription, highlightJobDescription } from "../src/expand-job-description"
 
 function countClicks(button: HTMLElement): () => number {
   let clicks = 0
@@ -51,5 +52,42 @@ describe("expandJobDescription", () => {
     for (const clicks of counters) {
       expect(clicks()).toBe(0)
     }
+  })
+})
+
+describe("highlightJobDescription", () => {
+  beforeEach(() => {
+    document.body.innerHTML = ""
+  })
+
+  it("styles the description and the heading", () => {
+    document.body.innerHTML = "<div><h2>About the job</h2><p>We are looking for...</p></div>"
+    highlightJobDescription()
+    const heading = document.querySelector("h2")!
+    const description = document.querySelector("p")!
+    expect(heading.style.color).toBe(colors.highlight)
+    expect(description.style.backgroundColor).toBe(colors.jobDescriptionBackground)
+    expect(description.style.border).toBe(colors.jobDescriptionBorder)
+  })
+
+  it("matches the heading ignoring case and extra spaces", () => {
+    document.body.innerHTML = "<div><h2>  About The Job  </h2><p>Text</p></div>"
+    highlightJobDescription()
+    expect(document.querySelector("p")!.style.border).toBe(colors.jobDescriptionBorder)
+  })
+
+  it("leaves other divs and paragraphs alone", () => {
+    document.body.innerHTML = "<div><h2>Other section</h2><p>Text</p></div><p>Outside</p>"
+    highlightJobDescription()
+    for (const p of document.querySelectorAll("p")) {
+      expect(p.style.border).toBe("")
+      expect(p.style.backgroundColor).toBe("")
+    }
+  })
+
+  it("colors the heading even when there is no paragraph yet", () => {
+    document.body.innerHTML = "<div><h2>About the job</h2></div>"
+    highlightJobDescription()
+    expect(document.querySelector("h2")!.style.color).toBe(colors.highlight)
   })
 })

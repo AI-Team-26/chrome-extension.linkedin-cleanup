@@ -1,6 +1,8 @@
-// Content script for LinkedIn. On job pages, finds the "more" button
-// of the job description (a button with a span ending in "more") and
-// clicks it, so the full description is shown without a manual click.
+// Content script for LinkedIn job pages. It expands the job description
+// by clicking the "more" button (a button with a span ending in "more"),
+// and highlights the description text and its "About the job" heading.
+
+import { aboutTheJobText, colors, jobsPathPrefix } from "./constants"
 
 export function expandJobDescription(root: ParentNode = document): void {
   for (const button of root.querySelectorAll("button")) {
@@ -16,11 +18,29 @@ export function expandJobDescription(root: ParentNode = document): void {
   }
 }
 
-function expandOnJobPages(): void {
-  if (location.pathname.startsWith("/jobs/")) expandJobDescription()
+export function highlightJobDescription(root: ParentNode = document): void {
+  for (const div of root.querySelectorAll("div")) {
+    const heading = Array.from(div.children).find(
+      (child): child is HTMLElement =>
+        child instanceof HTMLElement && child.textContent?.trim().toLowerCase() === aboutTheJobText,
+    )
+    if (!heading) continue
+    heading.style.color = colors.highlight
+    const description = div.querySelector("p")
+    if (description) {
+      description.style.backgroundColor = colors.jobDescriptionBackground
+      description.style.border = colors.jobDescriptionBorder
+    }
+  }
 }
 
-expandOnJobPages()
+function cleanUpJobPages(): void {
+  if (!location.pathname.startsWith(jobsPathPrefix)) return
+  expandJobDescription()
+  highlightJobDescription()
+}
+
+cleanUpJobPages()
 
 // LinkedIn swaps content without page reloads, so watch for new nodes and text changes.
-new MutationObserver(expandOnJobPages).observe(document.body, { childList: true, subtree: true, characterData: true })
+new MutationObserver(cleanUpJobPages).observe(document.body, { childList: true, subtree: true, characterData: true })
