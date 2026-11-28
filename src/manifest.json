@@ -3,6 +3,7 @@
   "name": "Chrome Extension LInkedIn cleanup",
   "description": "Show the job and remove annoying stuff from the page.",
   "version": "__VERSION__",
+  "permissions": ["storage"],
   "icons": {
     "128": "images/icon.png"
   },

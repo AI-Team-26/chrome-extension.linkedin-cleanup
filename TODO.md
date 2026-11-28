@@ -2,9 +2,6 @@
 
 ## Backlog
 
-- Feature 8.2 [feat/08b_highlight_words_storage] Store the highlight word list in chrome.storage.sync (key highlightWords), add "storage" permission,
-  read at startup and apply edits live via chrome.storage.onChanged. Depends on PR for 8a.
-
 - Feature 8.3 [feat/08c_highlight_words_options] Plain HTML+TS options page (new Vite entry) to add/remove/save highlight words,
   opened via extension icon right-click Options. Depends on PR for 8b.
 
@@ -16,6 +13,7 @@
 
 ## Done
 
+- [feat/08b_highlight_words_storage] Highlight words saved in chrome.storage.sync, live updates.
 - [feat/07_reduce_profile_resume_box] Reduce used space by "PROFILE_AND_RESUME" box.
 - [feat/06_hide_helpful_info_box] Hide the "Is this information helpful?" box.
 - [feat/05_remove_popup] Remove the unused popup.
