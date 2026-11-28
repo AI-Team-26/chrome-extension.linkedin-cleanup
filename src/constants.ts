@@ -5,7 +5,10 @@ export const colors = {
   jobDescriptionBorder: "2px solid #d13100",
   highlight: "#d13100",
   debugBorder: "2px solid red",
+  removedText: "red",
 }
+
+export const removedTextFontSize = "8pt"
 
 // TODO: settings "debug" = true
 export const DEBUG = true

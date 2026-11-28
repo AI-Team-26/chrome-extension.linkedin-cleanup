@@ -10,7 +10,7 @@ Tool for edit the SVG: https://svg.design/editor
 
 - Expand the job description box on every job that is clicked
 - Highlight the job description
-- Remove the "See how you compare to ... applicants" box
+- Hide the "See how you compare to ... applicants" box behind a tiny red REMOVED text; click it to show the box again
 
 ## Install the extension
 

@@ -1,8 +1,8 @@
 // Content script for LinkedIn job pages. It expands the job description
 // by clicking the "more" button (a button with a span ending in "more"),
 // highlights the description text and its "About the job" heading,
-// and removes the "See how you compare to ... applicants" box.
-// With DEBUG on, boxes that would be removed get a red border instead.
+// and hides the "See how you compare to ... applicants" box behind a tiny red REMOVED text.
+// With DEBUG on, boxes that would be hidden get a red border instead.
 
 import {
   DEBUG,
@@ -10,6 +10,7 @@ import {
   ABOUT_THE_JOB,
   boxToRemoveParentLevels,
   jobsPathPrefix,
+  removedTextFontSize,
   jobDescriptionPadding,
   jobDescriptionRadius,
   SEE_HOW_YOU_COMPARE,
@@ -48,23 +49,38 @@ export function highlightJobDescription(root: ParentNode = document): void {
   }
 }
 
-function remove(el: HTMLElement): void {
+// Hide the element and put a tiny red REMOVED text in its place, centered.
+// Click the text to show or hide the element.
+function hide(el: HTMLElement): void {
   if (DEBUG) {
     el.style.border = colors.debugBorder
-  } else {
-    el.remove()
+    return
   }
+  // The observer runs again on every DOM change and the hidden text still matches.
+  if (el.dataset.hidden) return
+  el.dataset.hidden = "true"
+  const marker = document.createElement("div")
+  marker.textContent = "REMOVED"
+  marker.style.color = colors.removedText
+  marker.style.fontSize = removedTextFontSize
+  marker.style.textAlign = "center"
+  marker.style.cursor = "pointer"
+  marker.addEventListener("click", () => {
+    el.style.display = el.style.display === "none" ? "" : "none"
+  })
+  el.style.display = "none"
+  el.before(marker)
 }
 
-// Remove the box around the text that starts exactly with "See how you compare to ".
+// Hide the box around the text that starts exactly with "See how you compare to ".
 // The text is in a P element; the box is N parents above it.
-// Only a div is removed, so a shallow match can never take out body or html.
-export function removeCompareApplicantsBox(root: ParentNode = document): void {
+// Only a div is hidden, so a shallow match can never take out body or html.
+export function hideCompareApplicantsBox(root: ParentNode = document): void {
   for (const p of root.querySelectorAll("p")) {
     if (!p.textContent?.trim().startsWith(SEE_HOW_YOU_COMPARE)) continue
     let box: HTMLElement | null = p
     for (let level = 0; level < boxToRemoveParentLevels && box; level++) box = box.parentElement
-    if (box instanceof HTMLDivElement) remove(box)
+    if (box instanceof HTMLDivElement) hide(box)
   }
 }
 
@@ -72,7 +88,7 @@ function cleanUpJobPages(): void {
   if (!location.pathname.startsWith(jobsPathPrefix)) return
   expandJobDescription()
   highlightJobDescription()
-  removeCompareApplicantsBox()
+  hideCompareApplicantsBox()
 }
 
 cleanUpJobPages()
