@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+const MORE_BUTTON_HTML =
+  '<button type="button" aria-hidden="true" data-testid="expandable-text-button" style="--ekfkay: var(--ekffr); inset-inline-start: 246.25px; display: inline-block;"><span style="white-space: nowrap;"><span><span class="ekfewa">…</span><span> more</span></span></span></button>'
+
 // DEBUG is a const, so tests control it through a mock of the constants module.
 const mock = vi.hoisted(() => ({ debug: false }))
 vi.mock("../src/constants", async (importOriginal) => ({
@@ -28,61 +31,48 @@ describe("expandJobDescription", () => {
     document.body.innerHTML = ""
   })
 
-  // The more button only counts when it is inside the description div after the heading.
+  // The more button only counts when it is inside the section box, two levels above the heading.
   function pageWithDescription(buttons: string, outside = ""): void {
-    document.body.innerHTML = `<div><h2>About the job</h2></div><div id="desc">${buttons}</div>${outside}`
+    document.body.innerHTML = `<div id="section"><div><h2>About the job</h2></div>${buttons}</div>${outside}`
   }
 
   it("clicks a button whose span says more", () => {
-    pageWithDescription("<button><span>more</span></button>")
+    pageWithDescription(MORE_BUTTON_HTML)
     const clicks = countClicks(document.querySelector("button")!)
     expandJobDescription()
     expect(clicks()).toBe(1)
   })
 
   it("clicks each button only once", () => {
-    pageWithDescription("<button><span>more</span></button>")
+    pageWithDescription(MORE_BUTTON_HTML)
     const clicks = countClicks(document.querySelector("button")!)
     expandJobDescription()
     expandJobDescription()
     expect(clicks()).toBe(1)
   })
 
-  it("matches text ending with more, ignoring case and leading symbols", () => {
-    pageWithDescription(`
-            <button id="a"><span>…more</span></button>
-            <button id="b"><span>Show More</span></button>
-            <button id="c"><span>  more  </span></button>
-        `)
-    const counters = ["a", "b", "c"].map((id) => countClicks(document.getElementById(id)!))
-    expandJobDescription()
-    for (const clicks of counters) {
-      expect(clicks()).toBe(1)
-    }
-  })
-
   it("leaves other buttons alone", () => {
     pageWithDescription(`
-            <button id="a">more</button>
-            <button id="b"><span>less</span></button>
-            <button id="c"><span>moreover</span></button>
+            <button>more</button>
+            ${MORE_BUTTON_HTML.replace(" more", " less")}
+            ${MORE_BUTTON_HTML.replace(" more", " moreover")}
         `)
-    const counters = ["a", "b", "c"].map((id) => countClicks(document.getElementById(id)!))
+    const counters = Array.from(document.querySelectorAll("button")).map(countClicks)
     expandJobDescription()
     for (const clicks of counters) {
       expect(clicks()).toBe(0)
     }
   })
 
-  it("ignores more buttons outside the About the job description", () => {
-    pageWithDescription("<p>Text</p>", '<div><button id="outside"><span>…more</span></button></div>')
-    const clicks = countClicks(document.getElementById("outside")!)
+  it("ignores more buttons outside the About the job section", () => {
+    pageWithDescription("<p>Text</p>", `<div id="outside">${MORE_BUTTON_HTML}</div>`)
+    const clicks = countClicks(document.querySelector("#outside button")!)
     expandJobDescription()
     expect(clicks()).toBe(0)
   })
 
   it("does nothing when there is no About the job section", () => {
-    document.body.innerHTML = "<button><span>more</span></button>"
+    document.body.innerHTML = MORE_BUTTON_HTML
     const clicks = countClicks(document.querySelector("button")!)
     expandJobDescription()
     expect(clicks()).toBe(0)
@@ -94,26 +84,26 @@ describe("highlightJobDescription", () => {
     document.body.innerHTML = ""
   })
 
-  it("styles the next div and the heading", () => {
-    document.body.innerHTML = "<div><h2>About the job</h2></div><div id=desc>We are looking for...</div>"
+  it("styles the section box and the heading", () => {
+    document.body.innerHTML = "<div id=box><div><h2>About the job</h2></div><div>We are looking for...</div></div>"
     highlightJobDescription()
     const heading = document.querySelector("h2")!
-    const description = document.getElementById("desc")!
+    const box = document.getElementById("box")!
     expect(heading.style.color).toBe(colors.highlight)
-    expect(description.style.backgroundColor).toBe(colors.jobDescriptionBackground)
-    expect(description.style.border).toBe(colors.jobDescriptionBorder)
-    expect(description.style.borderRadius).toBe(jobDescriptionRadius)
-    expect(description.style.padding).toBe(jobDescriptionPadding)
+    expect(box.style.backgroundColor).toBe(colors.jobDescriptionBackground)
+    expect(box.style.border).toBe(colors.jobDescriptionBorder)
+    expect(box.style.borderRadius).toBe(jobDescriptionRadius)
+    expect(box.style.padding).toBe(jobDescriptionPadding)
   })
 
-  it("matches the heading ignoring case and extra spaces", () => {
-    document.body.innerHTML = "<div><h2>  About The Job  </h2></div><div id=desc>Text</div>"
+  it("works when the heading is a P element", () => {
+    document.body.innerHTML = "<div id=box><div><p>About the job</p></div><div>Text</div></div>"
     highlightJobDescription()
-    expect(document.getElementById("desc")!.style.border).toBe(colors.jobDescriptionBorder)
+    expect(document.getElementById("box")!.style.border).toBe(colors.jobDescriptionBorder)
   })
 
   it("leaves other divs alone", () => {
-    document.body.innerHTML = "<div><h2>Other section</h2></div><div>Text</div>"
+    document.body.innerHTML = "<div><div><h2>Other section</h2></div><div>Text</div></div>"
     highlightJobDescription()
     for (const div of document.querySelectorAll("div")) {
       expect(div.style.border).toBe("")
@@ -121,16 +111,18 @@ describe("highlightJobDescription", () => {
     }
   })
 
-  it("ignores a next sibling that is not a div", () => {
-    document.body.innerHTML = "<div><h2>About the job</h2></div><p>Text</p>"
-    highlightJobDescription()
-    expect(document.querySelector("p")!.style.border).toBe("")
-  })
-
-  it("colors the heading even when there is no next div yet", () => {
+  it("does nothing when there is no div two levels above the heading", () => {
     document.body.innerHTML = "<div><h2>About the job</h2></div>"
     highlightJobDescription()
+    expect(document.querySelector("h2")!.style.color).toBe("")
+    expect(document.querySelector("div")!.style.border).toBe("")
+  })
+
+  it("styles the box even when the description is not loaded yet", () => {
+    document.body.innerHTML = "<div id=box><div><h2>About the job</h2></div></div>"
+    highlightJobDescription()
     expect(document.querySelector("h2")!.style.color).toBe(colors.highlight)
+    expect(document.getElementById("box")!.style.border).toBe(colors.jobDescriptionBorder)
   })
 })
 

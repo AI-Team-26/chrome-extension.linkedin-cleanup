@@ -1,6 +1,6 @@
 // Content script for LinkedIn job pages. It expands the job description
 // by clicking the "more" button inside the "About the job" section only,
-// highlights the description text and its "About the job" heading,
+// highlights the "About the job" section,
 // and hides the "See how you compare to ... applicants" box behind a tiny red REMOVED text.
 // With DEBUG on, boxes that would be hidden get a red border instead.
 
@@ -16,22 +16,20 @@ import {
   compareApplicantParentLevel,
 } from "./constants"
 
-// The "About the job" heading sits in its own div; the description is the div right after it.
-function findAboutTheJob(root: ParentNode): { heading: HTMLElement; description: Element | null } | null {
-  for (const div of root.querySelectorAll("div")) {
-    const heading = Array.from(div.children).find(
-      (child): child is HTMLElement =>
-        child instanceof HTMLElement && child.textContent?.trim().toLowerCase() === ABOUT_THE_JOB,
-    )
-    if (heading) return { heading, description: div.nextElementSibling }
+// The "About the job" title is an H2 or P; the section box is two levels above it.
+function findAboutTheJob(root: ParentNode): { heading: HTMLElement; section: HTMLDivElement } | null {
+  for (const heading of root.querySelectorAll<HTMLElement>("h2, p")) {
+    if (heading.textContent?.trim().toLowerCase() !== ABOUT_THE_JOB) continue
+    const section = heading.parentElement?.parentElement
+    if (section instanceof HTMLDivElement) return { heading, section }
   }
   return null
 }
 
 export function expandJobDescription(root: ParentNode = document): void {
-  const description = findAboutTheJob(root)?.description
-  if (!(description instanceof HTMLDivElement)) return
-  for (const button of description.querySelectorAll("button")) {
+  const section = findAboutTheJob(root)?.section
+  if (!section) return
+  for (const button of section.querySelectorAll("button")) {
     if (button.dataset.expandClicked) continue
     const hasMore = Array.from(button.querySelectorAll("span")).some((span) =>
       /more$/i.test(span.textContent?.trim() ?? ""),
@@ -44,18 +42,15 @@ export function expandJobDescription(root: ParentNode = document): void {
   }
 }
 
-// Find the "About the job" heading and highlight the div that follows it.
+// Find the "About the job" heading and highlight the section box two levels above it.
 export function highlightJobDescription(root: ParentNode = document): void {
-  const section = findAboutTheJob(root)
-  if (!section) return
-  section.heading.style.color = colors.highlight
-  const description = section.description
-  if (description instanceof HTMLDivElement) {
-    description.style.backgroundColor = colors.jobDescriptionBackground
-    description.style.border = colors.jobDescriptionBorder
-    description.style.borderRadius = jobDescriptionRadius
-    description.style.padding = jobDescriptionPadding
-  }
+  const found = findAboutTheJob(root)
+  if (!found) return
+  found.heading.style.color = colors.highlight
+  found.section.style.backgroundColor = colors.jobDescriptionBackground
+  found.section.style.border = colors.jobDescriptionBorder
+  found.section.style.borderRadius = jobDescriptionRadius
+  found.section.style.padding = jobDescriptionPadding
 }
 
 // Hide the element and put a tiny HIDDEN text in its place, centered.
