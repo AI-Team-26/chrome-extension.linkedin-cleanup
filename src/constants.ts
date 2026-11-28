@@ -24,6 +24,9 @@ export const ABOUT_THE_JOB = "About the job"
 export const ABOUT_THE_JOB_PARENT_BOX_LEVEL = 2 // The box to remove is this many parents above it.
 
 export const PROFILE_AND_RESUME = "Your profile and resume"
+export const PROFILE_AND_RESUME_COMPONENT_KEY = "JobMatchRef_"
+export const PROFILE_AND_RESUME_FONT_SIZE = "9pt"
+export const PROFILE_AND_RESUME_PADDING = "3px"
 
 // Each rule hides a box on the job page: find the innermost element matching
 // the selector whose text matches, then hide the DIV that many parents above it.
