@@ -95,7 +95,9 @@ export function hideCompareApplicantsBox(root: ParentNode = document): void {
 
 // Shrink the profile-and-resume box so it takes less vertical space.
 export function reduceProfileAndResumeBox(root: ParentNode = document): void {
-  for (const div of root.querySelectorAll<HTMLDivElement>(`[data-component-key^="${PROFILE_AND_RESUME_COMPONENT_KEY}"]`)) {
+  for (const div of root.querySelectorAll<HTMLDivElement>(
+    `[data-component-key^="${PROFILE_AND_RESUME_COMPONENT_KEY}"]`,
+  )) {
     div.style.fontSize = PROFILE_AND_RESUME_FONT_SIZE
     div.style.padding = PROFILE_AND_RESUME_PADDING
   }
