@@ -1,8 +1,20 @@
 // Content script for LinkedIn job pages. It expands the job description
 // by clicking the "more" button (a button with a span ending in "more"),
-// and highlights the description text and its "About the job" heading.
+// highlights the description text and its "About the job" heading,
+// and hides the "See how you compare to ... applicants" box behind a tiny red REMOVED text.
+// With DEBUG on, boxes that would be hidden get a red border instead.
 
-import { ABOUT_THE_JOB, colors, jobDescriptionPadding, jobDescriptionRadius, jobsPathPrefix } from "./constants"
+import {
+  DEBUG,
+  colors,
+  ABOUT_THE_JOB,
+  jobsPathPrefix,
+  hideBoxTextFontSize,
+  jobDescriptionPadding,
+  jobDescriptionRadius,
+  SEE_HOW_YOU_COMPARE,
+  compareApplicantParentLevel,
+} from "./constants"
 
 export function expandJobDescription(root: ParentNode = document): void {
   for (const button of root.querySelectorAll("button")) {
@@ -37,10 +49,46 @@ export function highlightJobDescription(root: ParentNode = document): void {
   }
 }
 
+// Hide the element and put a tiny HIDDEN text in its place, centered.
+// Click the text to show or hide the element.
+function hide(el: HTMLElement): void {
+  if (DEBUG) {
+    el.style.border = colors.debugBorder
+    return
+  }
+  // The observer runs again on every DOM change and the hidden text still matches.
+  if (el.dataset.hidden) return
+  el.dataset.hidden = "true"
+  const marker = document.createElement("div")
+  marker.textContent = "HIDDEN"
+  marker.style.color = colors.hideBoxText
+  marker.style.fontSize = hideBoxTextFontSize
+  marker.style.textAlign = "center"
+  marker.style.cursor = "pointer"
+  marker.addEventListener("click", () => {
+    el.style.display = el.style.display === "none" ? "" : "none"
+  })
+  el.style.display = "none"
+  el.before(marker)
+}
+
+// Hide the box around the text that starts exactly with "See how you compare to ".
+// The text is in a P element; the box is N parents above it.
+// Only a div is hidden, so a shallow match can never take out body or html.
+export function hideCompareApplicantsBox(root: ParentNode = document): void {
+  for (const p of root.querySelectorAll("p")) {
+    if (!p.textContent?.trim().startsWith(SEE_HOW_YOU_COMPARE)) continue
+    let box: HTMLElement | null = p
+    for (let level = 0; level < compareApplicantParentLevel && box; level++) box = box.parentElement
+    if (box instanceof HTMLDivElement) hide(box)
+  }
+}
+
 function cleanUpJobPages(): void {
   if (!location.pathname.startsWith(jobsPathPrefix)) return
   expandJobDescription()
   highlightJobDescription()
+  hideCompareApplicantsBox()
 }
 
 cleanUpJobPages()
