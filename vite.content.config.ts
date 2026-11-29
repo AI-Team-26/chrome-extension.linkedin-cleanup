@@ -12,7 +12,7 @@ export default defineConfig({
     outDir: "dist",
     emptyOutDir: false,
     rollupOptions: {
-      input: { "expand-job-description": resolve(rootDir, "src/expand-job-description.ts") },
+      input: { "cleanup-job": resolve(rootDir, "src/cleanup-job.ts") },
       output: { entryFileNames: "[name].js" },
     },
   },

@@ -18,13 +18,7 @@ import {
   jobDescriptionPadding,
   jobDescriptionRadius,
 } from "../src/constants"
-import {
-  expandJobDescription,
-  findAboutTheJob,
-  highlightJobDescription,
-  hideBoxes,
-  reduceProfileAndResumeBox,
-} from "../src/expand-job-description"
+import { expandJobDescription, findAboutTheJob, highlightJobDescription, hideBoxes } from "../src/cleanup-job"
 
 function countClicks(button: HTMLElement): () => number {
   let clicks = 0
@@ -140,43 +134,6 @@ describe("sharing one found section", () => {
     expect(clicks()).toBe(1)
     expect(heading.style.color).toBe(colors.highlight)
     expect(section.style.border).toBe(colors.jobDescriptionBorder)
-  })
-})
-
-describe("reduceProfileAndResumeBox", () => {
-  beforeEach(() => {
-    document.body.innerHTML = ""
-  })
-
-  it("reduces font size and padding on the matching div", () => {
-    document.body.innerHTML = `<div data-component-key="JobMatchRef_123"><p>Your profile and resume</p></div>`
-    reduceProfileAndResumeBox()
-    const box = document.querySelector<HTMLElement>("[data-component-key]")!
-    expect(box.style.fontSize).toBe("9pt")
-    expect(box.style.padding).toBe("3px")
-  })
-
-  it("matches multiple boxes with the same key prefix", () => {
-    document.body.innerHTML = `<div data-component-key="JobMatchRef_1"><p>One</p></div><div data-component-key="JobMatchRef_2"><p>Two</p></div>`
-    reduceProfileAndResumeBox()
-    for (const div of document.querySelectorAll<HTMLElement>("[data-component-key]")) {
-      expect(div.style.fontSize).toBe("9pt")
-      expect(div.style.padding).toBe("3px")
-    }
-  })
-
-  it("leaves other divs alone", () => {
-    document.body.innerHTML = `<div data-component-key="SomethingElse"><p>Keep</p></div>`
-    reduceProfileAndResumeBox()
-    const box = document.querySelector<HTMLElement>("[data-component-key]")!
-    expect(box.style.fontSize).toBe("")
-    expect(box.style.padding).toBe("")
-  })
-
-  it("does nothing when there is no matching element", () => {
-    document.body.innerHTML = `<div><p>Plain</p></div>`
-    reduceProfileAndResumeBox()
-    expect(document.querySelector<HTMLElement>("div")!.style.fontSize).toBe("")
   })
 })
 
