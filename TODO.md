@@ -14,7 +14,8 @@
   Actually is a sort of report...
   Separate file?  Shown in the Options ?
 
-- Bug 15 | "Your profile and resume" section is not hidden.
+- Feature 15 | Position the job description section on the top
+  It has to be moved as first in the parent container (DIV), so it is rendered on top. 
 
 ## Done
 
