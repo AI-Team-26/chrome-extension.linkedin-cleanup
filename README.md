@@ -12,6 +12,7 @@ Tool for edit the SVG: https://svg.design/editor
 - Highlight the job description
 - Hide the "See how you compare to ... applicants" box behind a tiny red HIDDEN text; click it to show the box again
 - Hide the "Is this information helpful?" box the same way
+- Hide the "Unlock hiring insights ..." box the same way
 
 ## Install the extension
 
