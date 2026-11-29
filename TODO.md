@@ -2,12 +2,11 @@
 
 ## Backlog
 
-- Feature 9 - Hide the box with a P that hast text content starting by "Unlock hiring insights "
-
 - Feature 12 | Move "People you can reach out to" box below the "About the job" box
 
 ## Done
 
+- [feat/09_hide_unlock_hiring_insights] Hide the "Unlock hiring insights" box behind the HIDDEN text.
 - [feat/11_single_document_scan] Find the "About the job" section once per cleanup pass instead of three full document scans.
 
 - [feat/08_highlight_words] Highlight user words in "About the job"; list saved via options page (PRs 8a/8b/8c).
