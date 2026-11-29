@@ -13,7 +13,7 @@ export const hideBoxTextFontSize = "8pt"
 // Words highlighted in the job description until the user saves their own list.
 export const defaultHighlightWords = ["Java", ".net", "Rust", "Oracle", "C++"]
 
-// TODO: settings "debug" = true
+// Set "DEBUG" = true to highlight boxes instead of hide
 export const DEBUG = false
 
 export const jobDescriptionRadius = "5px"
@@ -30,8 +30,6 @@ export type HideBoxRule = { text: string; atStart: boolean; selector: string; pa
 export const hideBoxRules: HideBoxRule[] = [
   { text: "See how you compare to ", atStart: true, selector: "p", parentLevel: 4 },
   { text: "Your profile and resume ", atStart: true, selector: "div", parentLevel: 7 },
-  // The innermost DIV holding this text is the parent box of the text element.
   { text: "Is this information helpful?", atStart: false, selector: "div", parentLevel: 0 },
-  // The H2 title is two parents below the card box.
-  { text: "Unlock hiring insights ", atStart: true, selector: "h2", parentLevel: 2 },
+  { text: "Unlock hiring insights ", atStart: true, selector: "h2", parentLevel: 3 },
 ]
