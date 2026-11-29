@@ -19,6 +19,8 @@
   Define a procedure to download hte real HTML page, and use that for tests.
 
 - Bug 15 | "Your profile and resume" section is not hidden.
+- Feature 17 | Instead of "HIDE" the text should be "(<removed section>)"
+  It will indicate what was hidden.
 
 ## Done
 
