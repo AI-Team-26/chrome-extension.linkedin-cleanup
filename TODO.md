@@ -2,9 +2,6 @@
 
 ## Backlog
 
-- Feature 13 | Add a checkbox option in the Options, for hiding the PROFILE_AND_RESUME section.
-  If user set it to false, the clean up should no touch it.
-
 - Feature 14 | Add a logger for the failures, like the section searches that don't find anything.
   If "Your profile and resume" is not found for example we should report this in the log. ONLY ONCE, with the date.
   Actually is a sort of report...
@@ -24,6 +21,7 @@
 
 ## Done
 
+- [feat/13_options_hide_profile_resume] Per-box checkboxes in the Options page, shared by all hide rules.
 - [feat/09_hide_unlock_hiring_insights] Hide the "Unlock hiring insights" box behind the HIDDEN text.
 - [feat/11_single_document_scan] Find the "About the job" section once per cleanup pass instead of three full document scans.
 

@@ -1,14 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { defaultHighlightWords } from "../src/constants"
+import { defaultHighlightWords, hideBoxRules, hiddenBoxDefaults } from "../src/constants"
 import { initOptions } from "../src/options"
 
 const PAGE_HTML = `
+  <div id="box-list"></div>
   <ul id="word-list"></ul>
   <input id="new-word" type="text" />
   <button id="add-word">Add</button>
   <button id="save-words">Save</button>
   <span id="status"></span>
 `
+
+function listedBoxes(): HTMLInputElement[] {
+  return Array.from(document.querySelectorAll<HTMLInputElement>("#box-list input[type=checkbox]"))
+}
 
 function listedWords(): string[] {
   return Array.from(document.querySelectorAll("#word-list li")).map((li) => li.firstChild?.textContent ?? "")
@@ -22,7 +27,7 @@ async function setUpPage(): Promise<void> {
 
 describe("options page", () => {
   beforeEach(async () => {
-    await chrome.storage.sync.set({ highlightWords: defaultHighlightWords })
+    await chrome.storage.sync.set({ highlightWords: defaultHighlightWords, hiddenBoxes: hiddenBoxDefaults })
   })
 
   it("shows the stored word list", async () => {
@@ -93,5 +98,41 @@ describe("options page", () => {
     await Promise.resolve()
     expect(status.textContent).toBe("Saved")
     expect(status.classList.contains("error")).toBe(false)
+  })
+
+  it("shows one checked box for each hide rule", async () => {
+    await setUpPage()
+    expect(listedBoxes()).toHaveLength(hideBoxRules.length)
+    for (const checkbox of listedBoxes()) expect(checkbox.checked).toBe(true)
+    expect(document.querySelector("#box-list")!.textContent).toContain("Your profile and resume")
+  })
+
+  it("shows a stored box setting as unchecked", async () => {
+    await chrome.storage.sync.set({ hiddenBoxes: { ...hiddenBoxDefaults, profileAndResume: false } })
+    await setUpPage()
+    const checkbox = listedBoxes()[hideBoxRules.findIndex((rule) => rule.key === "profileAndResume")]
+    expect(checkbox.checked).toBe(false)
+  })
+
+  it("saves the box settings with the word list", async () => {
+    await setUpPage()
+    const checkbox = listedBoxes()[hideBoxRules.findIndex((rule) => rule.key === "profileAndResume")]
+    checkbox.checked = false
+    checkbox.dispatchEvent(new Event("change"))
+    document.querySelector<HTMLButtonElement>("#save-words")!.click()
+    await Promise.resolve()
+    const stored = await chrome.storage.sync.get({ hiddenBoxes: hiddenBoxDefaults })
+    expect(stored.hiddenBoxes).toEqual({ ...hiddenBoxDefaults, profileAndResume: false })
+  })
+
+  it("clears the Saved status when a box setting changes", async () => {
+    await setUpPage()
+    document.querySelector<HTMLButtonElement>("#save-words")!.click()
+    await Promise.resolve()
+    expect(document.querySelector("#status")!.textContent).toBe("Saved")
+    const checkbox = listedBoxes()[0]
+    checkbox.checked = false
+    checkbox.dispatchEvent(new Event("change"))
+    expect(document.querySelector("#status")!.textContent).toBe("")
   })
 })

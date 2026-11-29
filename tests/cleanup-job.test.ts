@@ -15,6 +15,7 @@ import {
   colors,
   hideBoxRules,
   hideBoxTextFontSize,
+  hiddenBoxDefaults,
   jobDescriptionPadding,
   jobDescriptionRadius,
 } from "../src/constants"
@@ -411,5 +412,61 @@ describe("hideBoxes: unlock hiring insights box", () => {
     expect(box.style.display).toBe("")
     expect(box.style.border).toBe(colors.debugBorder)
     expect(document.querySelector("div[data-hidden]")).toBeNull()
+  })
+})
+
+describe("hideBoxes: boxes turned off in the options", () => {
+  const PROFILE_TEXT = "Your profile and resume 3+ years"
+  const PARENT_BOX_LEVEL = hideBoxRules.find((rule) => rule.key === "profileAndResume")!.parentLevel
+
+  beforeEach(() => {
+    document.body.innerHTML = ""
+    mock.debug = false
+  })
+
+  function profilePage(): void {
+    let inner = `<div>${PROFILE_TEXT}</div>`
+    for (let level = 1; level < PARENT_BOX_LEVEL; level++) inner = `<div>${inner}</div>`
+    document.body.innerHTML = `<div id="page"><div id="box">${inner}</div></div>`
+  }
+
+  it("leaves the box visible and puts no HIDDEN text when its setting is false", () => {
+    profilePage()
+    hideBoxes(document, { ...hiddenBoxDefaults, profileAndResume: false })
+    expect(document.getElementById("box")!.style.display).toBe("")
+    expect(document.querySelector("div[data-hidden]")).toBeNull()
+    expect(document.querySelector("div[data-hidden-marker]")).toBeNull()
+  })
+
+  it("treats a missing key as enabled", () => {
+    profilePage()
+    hideBoxes(document, {} as Record<string, boolean>)
+    expect(document.getElementById("box")!.style.display).toBe("none")
+  })
+
+  it("shows the box again when its setting turns off", () => {
+    profilePage()
+    hideBoxes()
+    hideBoxes(document, { ...hiddenBoxDefaults, profileAndResume: false })
+    expect(document.getElementById("box")!.style.display).toBe("")
+    expect(document.querySelector("div[data-hidden-marker]")).toBeNull()
+    expect(document.querySelectorAll("#page > div")).toHaveLength(1) // only the box
+  })
+
+  it("hides the box again when its setting turns back on", () => {
+    profilePage()
+    hideBoxes(document, { ...hiddenBoxDefaults, profileAndResume: false })
+    hideBoxes()
+    expect(document.getElementById("box")!.style.display).toBe("none")
+    expect(document.querySelector("div[data-hidden-marker]")!.textContent).toBe("HIDDEN")
+  })
+
+  it("with DEBUG on, marks the box only while its setting is true", () => {
+    mock.debug = true
+    profilePage()
+    hideBoxes(document, { ...hiddenBoxDefaults, profileAndResume: false })
+    expect(document.getElementById("box")!.style.border).toBe("")
+    hideBoxes()
+    expect(document.getElementById("box")!.style.border).toBe(colors.debugBorder)
   })
 })

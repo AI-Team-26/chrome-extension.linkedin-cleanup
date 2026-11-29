@@ -13,6 +13,7 @@ Tool for edit the SVG: https://svg.design/editor
 - Hide the "See how you compare to ... applicants" box behind a tiny red HIDDEN text; click it to show the box again
 - Hide the "Is this information helpful?" box the same way
 - Hide the "Unlock hiring insights ..." box the same way
+- Choose in the Options page which boxes get hidden (the "Your profile and resume" box too)
 
 ## Install the extension
 

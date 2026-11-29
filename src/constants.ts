@@ -25,11 +25,21 @@ export const ABOUT_THE_JOB_PARENT_BOX_LEVEL = 2 // The box to remove is this man
 
 // Each rule hides a box on the job page: find the innermost element matching
 // the selector whose text matches, then hide the DIV that many parents above it.
-export type HideBoxRule = { text: string; atStart: boolean; selector: string; parentLevel: number }
+export type BoxKey = "compareApplicants" | "profileAndResume" | "helpfulInfo" | "hiringInsights"
+
+export type HideBoxRule = { key: BoxKey; text: string; atStart: boolean; selector: string; parentLevel: number }
+
+// A box is hidden unless the user turns it off in the Options page.
+export const hiddenBoxDefaults: Record<BoxKey, boolean> = {
+  compareApplicants: true,
+  profileAndResume: true,
+  helpfulInfo: true,
+  hiringInsights: true,
+}
 
 export const hideBoxRules: HideBoxRule[] = [
-  { text: "See how you compare to ", atStart: true, selector: "p", parentLevel: 4 },
-  { text: "Your profile and resume ", atStart: true, selector: "div", parentLevel: 7 },
-  { text: "Is this information helpful?", atStart: false, selector: "div", parentLevel: 0 },
-  { text: "Unlock hiring insights ", atStart: true, selector: "h2", parentLevel: 3 },
+  { key: "compareApplicants", text: "See how you compare to ", atStart: true, selector: "p", parentLevel: 4 },
+  { key: "profileAndResume", text: "Your profile and resume ", atStart: true, selector: "div", parentLevel: 7 },
+  { key: "helpfulInfo", text: "Is this information helpful?", atStart: false, selector: "div", parentLevel: 0 },
+  { key: "hiringInsights", text: "Unlock hiring insights ", atStart: true, selector: "h2", parentLevel: 3 },
 ]
