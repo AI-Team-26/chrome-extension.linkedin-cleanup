@@ -6,8 +6,15 @@
 
 - Feature 12 | Move "People you can reach out to" box below the "About the job" box
 
-- Feature 13 | Add a checkbox option in hte Options, for hiding the PROFILE_AND_RESUME section.
+- Feature 13 | Add a checkbox option in the Options, for hiding the PROFILE_AND_RESUME section.
   If user set it to false, the clean up should no touch it.
+
+- Feature 14 | Add a logger for the failures, like the section searches that don't find anything.
+  If "Your profile and resume" is not found for example we should report this in the log. ONLY ONCE, with the date. 
+  Actually is a sort of report...
+  Separate file?  Shown in the Options ?
+
+- Bug 15 | "Your profile and resume" section is not hidden.
 
 ## Done
 
