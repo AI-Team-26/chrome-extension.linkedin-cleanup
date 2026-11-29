@@ -23,7 +23,6 @@ let highlightWordList = defaultHighlightWords
 
 export type AboutTheJobSection = { heading: HTMLElement; section: HTMLDivElement }
 
-
 function cleanUpJobPage(): void {
   if (!location.pathname.startsWith(jobsPathPrefix)) return
   const found = findAboutTheJob(document)
@@ -32,7 +31,7 @@ function cleanUpJobPage(): void {
     highlightJobDescription(found)
     highlightWords(found.section, highlightWordList)
   }
-  hideBoxes()  
+  hideBoxes()
 }
 
 // Extension first run
@@ -116,7 +115,6 @@ export function hideBoxes(root: ParentNode = document): void {
     }
   }
 }
-
 
 chrome.storage.sync.get({ highlightWords: defaultHighlightWords }).then((stored) => {
   applyHighlightWordList(stored.highlightWords as string[])

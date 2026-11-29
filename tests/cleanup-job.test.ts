@@ -18,12 +18,7 @@ import {
   jobDescriptionPadding,
   jobDescriptionRadius,
 } from "../src/constants"
-import {
-  expandJobDescription,
-  findAboutTheJob,
-  highlightJobDescription,
-  hideBoxes,
-} from "../src/cleanup-job"
+import { expandJobDescription, findAboutTheJob, highlightJobDescription, hideBoxes } from "../src/cleanup-job"
 
 function countClicks(button: HTMLElement): () => number {
   let clicks = 0

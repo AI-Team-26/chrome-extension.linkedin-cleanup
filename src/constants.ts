@@ -23,7 +23,6 @@ export const jobsPathPrefix = "/jobs/"
 export const ABOUT_THE_JOB = "About the job"
 export const ABOUT_THE_JOB_PARENT_BOX_LEVEL = 2 // The box to remove is this many parents above it.
 
-
 // Each rule hides a box on the job page: find the innermost element matching
 // the selector whose text matches, then hide the DIV that many parents above it.
 export type HideBoxRule = { text: string; atStart: boolean; selector: string; parentLevel: number }
