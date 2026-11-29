@@ -2,8 +2,6 @@
 
 ## Backlog
 
-- Feature 12 | Move "People you can reach out to" box below the "About the job" box
-
 - Feature 13 | Add a checkbox option in the Options, for hiding the PROFILE_AND_RESUME section.
   If user set it to false, the clean up should no touch it.
 
@@ -21,6 +19,8 @@
 - Bug 15 | "Your profile and resume" section is not hidden.
 - Feature 17 | Instead of "HIDE" the text should be "(<removed section>)"
   It will indicate what was hidden.
+
+- Feature 12 [OBSOLETE] | Move "People you can reach out to" box below the "About the job" box
 
 ## Done
 
