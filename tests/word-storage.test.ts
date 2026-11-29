@@ -17,13 +17,13 @@ describe("highlight words from chrome.storage", () => {
   it("reads the stored list at startup", async () => {
     await chrome.storage.sync.set({ highlightWords: ["Kotlin"] })
     vi.resetModules()
-    await import("../src/expand-job-description")
+    await import("../src/cleanup-job")
     await Promise.resolve()
     expect(markedTexts()).toEqual(["Kotlin"])
   })
 
   it("applies edits live and removes marks of dropped words", async () => {
-    await import("../src/expand-job-description")
+    await import("../src/cleanup-job")
     await chrome.storage.sync.set({ highlightWords: ["Kotlin"] })
     expect(markedTexts()).toEqual(["Kotlin"])
     await chrome.storage.sync.set({ highlightWords: ["Java"] })
@@ -31,21 +31,21 @@ describe("highlight words from chrome.storage", () => {
   })
 
   it("falls back to the default list when the key is cleared", async () => {
-    await import("../src/expand-job-description")
+    await import("../src/cleanup-job")
     await chrome.storage.sync.set({ highlightWords: ["Kotlin"] })
     await chrome.storage.sync.set({ highlightWords: undefined })
     expect(markedTexts()).toEqual(["Java"])
   })
 
   it("ignores changes to other storage keys", async () => {
-    await import("../src/expand-job-description")
+    await import("../src/cleanup-job")
     await chrome.storage.sync.set({ highlightWords: ["Kotlin"] })
     await chrome.storage.sync.set({ somethingElse: true })
     expect(markedTexts()).toEqual(["Kotlin"])
   })
 
   it("marks again after the section content is replaced", async () => {
-    await import("../src/expand-job-description")
+    await import("../src/cleanup-job")
     await chrome.storage.sync.set({ highlightWords: ["Kotlin"] })
     document.querySelector("#section p")!.innerHTML = "Kotlin again"
     await new Promise((resolve) => setTimeout(resolve, 0))

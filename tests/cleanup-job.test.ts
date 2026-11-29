@@ -24,7 +24,7 @@ import {
   highlightJobDescription,
   hideBoxes,
   reduceProfileAndResumeBox,
-} from "../src/expand-job-description"
+} from "../src/cleanup-job"
 
 function countClicks(button: HTMLElement): () => number {
   let clicks = 0
