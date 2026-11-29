@@ -6,13 +6,19 @@
 
 - Feature 12 | Move "People you can reach out to" box below the "About the job" box
 
-- Feature 13 | Add a checkbox option in hte Options, for hiding the PROFILE_AND_RESUME section.
+- Feature 13 | Add a checkbox option in the Options, for hiding the PROFILE_AND_RESUME section.
   If user set it to false, the clean up should no touch it.
 
 - Feature 14 | Add a logger for the failures, like the section searches that don't find anything.
   If "Your profile and resume" is not found for example we should report this in the log. ONLY ONCE, with the date.
   Actually is a sort of report...
   Separate file? Shown in the Options ?
+
+- Feature 15 | Position the job description section on the top
+  It has to be moved as first in the parent container (DIV), so it is rendered on top.
+
+- Feature 16 | Current tests are practically useless without the real page.
+  Define a procedure to download hte real HTML page, and use that for tests.
 
 - Bug 15 | "Your profile and resume" section is not hidden.
 
