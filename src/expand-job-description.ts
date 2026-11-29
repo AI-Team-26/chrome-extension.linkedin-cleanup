@@ -24,11 +24,11 @@ import { highlightWords, unhighlightWords } from "./highlight-words"
 // The words to highlight; replaced by the user's saved list once storage is read.
 let highlightWordList = defaultHighlightWords
 
-export type AboutTheJob = { heading: HTMLElement; section: HTMLDivElement }
+export type AboutTheJobSection = { heading: HTMLElement; section: HTMLDivElement }
 
 // Everything one cleanup pass needs from the page.
 export type JobPageScan = {
-  aboutTheJob: AboutTheJob | null
+  aboutTheJob: AboutTheJobSection | null
   boxesToHide: HTMLDivElement[]
   profileBoxes: HTMLElement[]
 }
@@ -44,7 +44,7 @@ const ruleTags = hideBoxRules.map((rule) => (/^[a-z]+$/i.test(rule.selector) ? r
 // Read the page text once: walk the text-relevant elements in a single loop and collect
 // all cleanup targets. The profile-and-resume lookup needs no text, so it stays a plain query.
 export function scanJobPage(root: ParentNode = document): JobPageScan {
-  let aboutTheJob: AboutTheJob | null = null
+  let aboutTheJob: AboutTheJobSection | null = null
   const ruleMatches: HTMLElement[][] = hideBoxRules.map(() => [])
   for (const el of root.querySelectorAll<HTMLElement>(scanSelector)) {
     const tag = el.tagName
@@ -79,12 +79,11 @@ export function scanJobPage(root: ParentNode = document): JobPageScan {
   return { aboutTheJob, boxesToHide, profileBoxes }
 }
 
-export function expandJobDescription(found: AboutTheJob | null = scanJobPage(document).aboutTheJob): void {
-  if (!found) return
+export function expandJobDescription(found: AboutTheJobSection): void {
   for (const button of found.section.querySelectorAll("button")) {
     if (button.dataset.expandClicked) continue
     const hasMore = Array.from(button.querySelectorAll("span")).some((span) =>
-      /more$/i.test(span.textContent?.trim() ?? ""),
+      /more$/.test(span.textContent?.trim() ?? ""),
     )
     if (hasMore) {
       // Flag before clicking: the click changes the DOM and re-triggers the observer.
@@ -95,8 +94,7 @@ export function expandJobDescription(found: AboutTheJob | null = scanJobPage(doc
 }
 
 // Highlight the "About the job" heading and the section box around it.
-export function highlightJobDescription(found: AboutTheJob | null = scanJobPage(document).aboutTheJob): void {
-  if (!found) return
+export function highlightJobDescription(found: AboutTheJobSection): void {
   found.heading.style.color = colors.highlight
   found.section.style.backgroundColor = colors.jobDescriptionBackground
   found.section.style.border = colors.jobDescriptionBorder
@@ -151,11 +149,13 @@ export function reduceProfileAndResumeBox(root: ParentNode = document): void {
 function cleanUpJobPages(): void {
   if (!location.pathname.startsWith(jobsPathPrefix)) return
   const scan = scanJobPage(document)
-  expandJobDescription(scan.aboutTheJob)
-  highlightJobDescription(scan.aboutTheJob)
+  if (scan.aboutTheJob) {
+    expandJobDescription(scan.aboutTheJob)
+    highlightJobDescription(scan.aboutTheJob)
+    highlightWords(scan.aboutTheJob.section, highlightWordList)
+  }
   hideFoundBoxes(scan.boxesToHide)
   shrinkProfileBoxes(scan.profileBoxes)
-  if (scan.aboutTheJob) highlightWords(scan.aboutTheJob.section, highlightWordList)
 }
 
 cleanUpJobPages()
