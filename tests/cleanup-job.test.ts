@@ -137,12 +137,6 @@ describe("sharing one found section", () => {
   })
 })
 
-describe("reduceProfileAndResumeBox", () => {
-  beforeEach(() => {
-    document.body.innerHTML = ""
-  })
-})
-
 describe("hideBoxes: compare applicants box", () => {
   const TEXT = "See how you compare to over 100 other applicants"
   const PARENT_BOX_LEVEL = hideBoxRules.find((rule) => rule.selector === "p")!.parentLevel
