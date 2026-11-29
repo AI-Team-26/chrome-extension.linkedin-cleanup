@@ -9,6 +9,13 @@
 - Feature 13 | Add a checkbox option in hte Options, for hiding the PROFILE_AND_RESUME section.
   If user set it to false, the clean up should no touch it.
 
+- Feature 14 | Add a logger for the failures, like the section searches that don't find anything.
+  If "Your profile and resume" is not found for example we should report this in the log. ONLY ONCE, with the date.
+  Actually is a sort of report...
+  Separate file? Shown in the Options ?
+
+- Bug 15 | "Your profile and resume" section is not hidden.
+
 ## Done
 
 - [feat/11_single_document_scan] Find the "About the job" section once per cleanup pass instead of three full document scans.

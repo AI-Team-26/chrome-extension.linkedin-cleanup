@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "LInkedIn cleanup",
-  "description": "Show the job and remove annoying stuff from the page.",
+  "name": "LInkedIn jobs cleanup",
+  "description": "Show the full job description and remove annoying sections from the job page.",
   "version": "__VERSION__",
   "permissions": ["storage"],
   "options_ui": {

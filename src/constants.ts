@@ -23,10 +23,6 @@ export const jobsPathPrefix = "/jobs/"
 export const ABOUT_THE_JOB = "About the job"
 export const ABOUT_THE_JOB_PARENT_BOX_LEVEL = 2 // The box to remove is this many parents above it.
 
-export const PROFILE_AND_RESUME = "Your profile and resume"
-export const PROFILE_AND_RESUME_COMPONENT_KEY = "JobMatchRef_"
-export const PROFILE_AND_RESUME_FONT_SIZE = "9pt"
-export const PROFILE_AND_RESUME_PADDING = "3px"
 
 // Each rule hides a box on the job page: find the innermost element matching
 // the selector whose text matches, then hide the DIV that many parents above it.
@@ -34,6 +30,7 @@ export type HideBoxRule = { text: string; atStart: boolean; selector: string; pa
 
 export const hideBoxRules: HideBoxRule[] = [
   { text: "See how you compare to ", atStart: true, selector: "p", parentLevel: 4 },
+  { text: "Your profile and resume ", atStart: true, selector: "div", parentLevel: 7 },
   // The innermost DIV holding this text is the parent box of the text element.
   { text: "Is this information helpful?", atStart: false, selector: "div", parentLevel: 0 },
 ]

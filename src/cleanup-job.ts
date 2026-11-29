@@ -15,9 +15,6 @@ import {
   jobDescriptionRadius,
   hideBoxRules,
   defaultHighlightWords,
-  PROFILE_AND_RESUME_COMPONENT_KEY,
-  PROFILE_AND_RESUME_FONT_SIZE,
-  PROFILE_AND_RESUME_PADDING,
 } from "./constants"
 import { highlightWords, unhighlightWords } from "./highlight-words"
 
@@ -25,6 +22,24 @@ import { highlightWords, unhighlightWords } from "./highlight-words"
 let highlightWordList = defaultHighlightWords
 
 export type AboutTheJobSection = { heading: HTMLElement; section: HTMLDivElement }
+
+
+function cleanUpJobPage(): void {
+  if (!location.pathname.startsWith(jobsPathPrefix)) return
+  const found = findAboutTheJob(document)
+  if (found) {
+    expandJobDescription(found)
+    highlightJobDescription(found)
+    highlightWords(found.section, highlightWordList)
+  }
+  hideBoxes()  
+}
+
+// Extension first run
+cleanUpJobPage()
+
+// LinkedIn swaps content without page reloads, so watch for new nodes and text changes.
+new MutationObserver(cleanUpJobPage).observe(document.body, { childList: true, subtree: true, characterData: true })
 
 // The "About the job" title is an H2 or P; the section box is N parents above it.
 // This scans every H2 and P on the page, so callers should find once and share the result.
@@ -102,37 +117,6 @@ export function hideBoxes(root: ParentNode = document): void {
   }
 }
 
-// Shrink the profile-and-resume box so it takes less vertical space.
-export function reduceProfileAndResumeBox(root: ParentNode = document): void {
-  for (const div of root.querySelectorAll<HTMLDivElement>(
-    `[data-component-key^="${PROFILE_AND_RESUME_COMPONENT_KEY}"]`,
-  )) {
-    div.style.fontSize = PROFILE_AND_RESUME_FONT_SIZE
-    div.style.padding = PROFILE_AND_RESUME_PADDING
-  }
-}
-
-function cleanUpJobPages(): void {
-  if (!location.pathname.startsWith(jobsPathPrefix)) return
-  const found = findAboutTheJob(document)
-  if (found) {
-    expandJobDescription(found)
-    highlightJobDescription(found)
-    highlightWords(found.section, highlightWordList)
-  }
-  hideBoxes()
-  reduceProfileAndResumeBox()
-}
-
-cleanUpJobPages()
-
-// Use a new word list: remove the old marks, then mark again.
-function applyHighlightWordList(words: string[]): void {
-  highlightWordList = words
-  const section = findAboutTheJob(document)?.section
-  if (section) unhighlightWords(section)
-  cleanUpJobPages()
-}
 
 chrome.storage.sync.get({ highlightWords: defaultHighlightWords }).then((stored) => {
   applyHighlightWordList(stored.highlightWords as string[])
@@ -144,5 +128,10 @@ chrome.storage.onChanged.addListener((changes, area) => {
   applyHighlightWordList((changes.highlightWords.newValue as string[] | undefined) ?? defaultHighlightWords)
 })
 
-// LinkedIn swaps content without page reloads, so watch for new nodes and text changes.
-new MutationObserver(cleanUpJobPages).observe(document.body, { childList: true, subtree: true, characterData: true })
+// Use a new word list: remove the old marks, then mark again.
+function applyHighlightWordList(words: string[]): void {
+  highlightWordList = words
+  const section = findAboutTheJob(document)?.section
+  if (section) unhighlightWords(section)
+  cleanUpJobPage()
+}
