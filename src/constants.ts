@@ -32,4 +32,6 @@ export const hideBoxRules: HideBoxRule[] = [
   { text: "Your profile and resume ", atStart: true, selector: "div", parentLevel: 7 },
   // The innermost DIV holding this text is the parent box of the text element.
   { text: "Is this information helpful?", atStart: false, selector: "div", parentLevel: 0 },
+  // The H2 title is two parents below the card box.
+  { text: "Unlock hiring insights ", atStart: true, selector: "h2", parentLevel: 2 },
 ]

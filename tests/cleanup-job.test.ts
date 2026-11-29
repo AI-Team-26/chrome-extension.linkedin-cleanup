@@ -336,3 +336,80 @@ describe("hideBoxes: helpful information box", () => {
     expect(box.style.border).toBe(colors.debugBorder)
   })
 })
+
+describe("hideBoxes: unlock hiring insights box", () => {
+  const TEXT = "Unlock hiring insights about applicants"
+  const PARENT_BOX_LEVEL = hideBoxRules.find((rule) => rule.selector === "h2")!.parentLevel
+
+  beforeEach(() => {
+    document.body.innerHTML = ""
+    mock.debug = false
+  })
+
+  // The title is an H2; the card box to hide is PARENT_BOX_LEVEL parents above it.
+  function boxWithTitle(title: string, id = "box", extra = ""): string {
+    let inner = `<h2>${title}</h2>`
+    for (let level = 1; level < PARENT_BOX_LEVEL; level++) inner = `<div>${inner}</div>`
+    return `<div id="${id}">${inner}${extra}</div>`
+  }
+
+  function markerOf(box: HTMLElement): HTMLElement {
+    return box.previousElementSibling as HTMLElement
+  }
+
+  it("hides the box above the H2 and puts a HIDDEN text in its place", () => {
+    document.body.innerHTML = `<div id="page">${boxWithTitle(TEXT, "box", "<button>Try Premium</button>")}</div>`
+    hideBoxes()
+    const box = document.getElementById("box")!
+    expect(box.style.display).toBe("none")
+    expect(markerOf(box).textContent).toBe("HIDDEN")
+    expect(document.getElementById("page")!.style.display).toBe("")
+  })
+
+  it("clicks the HIDDEN text to show the box again, and again to hide it", () => {
+    document.body.innerHTML = boxWithTitle(TEXT)
+    hideBoxes()
+    const box = document.getElementById("box")!
+    const marker = markerOf(box)
+    marker.click()
+    expect(box.style.display).toBe("")
+    marker.click()
+    expect(box.style.display).toBe("none")
+  })
+
+  it("adds only one HIDDEN text when called again", () => {
+    document.body.innerHTML = `<div id="page">${boxWithTitle(TEXT)}</div>`
+    hideBoxes()
+    hideBoxes()
+    expect(document.querySelectorAll("#page > div")).toHaveLength(2) // marker + box
+  })
+
+  it("leaves boxes where the text is not at the start", () => {
+    document.body.innerHTML = boxWithTitle(`Applicants: ${TEXT}`, "keep")
+    hideBoxes()
+    expect(document.getElementById("keep")!.style.display).toBe("")
+  })
+
+  it("leaves a box with a similar title alone", () => {
+    document.body.innerHTML = boxWithTitle("Unlock hiring insights", "keep")
+    hideBoxes()
+    expect(document.getElementById("keep")!.style.display).toBe("")
+  })
+
+  it("does nothing when the H2 has too few parents above it", () => {
+    document.body.innerHTML = `<h2>${TEXT}</h2>`
+    hideBoxes()
+    expect(document.body.querySelector("div")).toBeNull()
+    expect(document.querySelector("h2")!.style.display).toBe("")
+  })
+
+  it("with DEBUG on, keeps the box visible and marks it with a red border", () => {
+    mock.debug = true
+    document.body.innerHTML = boxWithTitle(TEXT, "box", "<button>Try Premium</button>")
+    hideBoxes()
+    const box = document.getElementById("box")!
+    expect(box.style.display).toBe("")
+    expect(box.style.border).toBe(colors.debugBorder)
+    expect(document.querySelector("div[data-hidden]")).toBeNull()
+  })
+})
