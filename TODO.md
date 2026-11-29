@@ -6,6 +6,9 @@
 
 - Feature 12 | Move "People you can reach out to" box below the "About the job" box
 
+- Feature 13 | Add a checkbox option in hte Options, for hiding the PROFILE_AND_RESUME section.
+  If user set it to false, the clean up should no touch it.
+
 ## Done
 
 - [feat/11_single_document_scan] Find the "About the job" section once per cleanup pass instead of three full document scans.
