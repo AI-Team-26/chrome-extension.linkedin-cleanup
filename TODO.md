@@ -17,6 +17,8 @@
   It will indicate what was hidden.
 
 - Feature 18 | Remove the "Is this information helpful?" section, does not need to be managed.
+- Bug 19 | Options page is way too small. All the page should be visible without need to scroll.
+- Feature 20 | The Highlight ow words should actually have 2 lists: Good and Bad, words in Good should be rendered green and words in the Bad list , in red color.
 - Feature 12 [OBSOLETE] | Move "People you can reach out to" box below the "About the job" box
 
 ## Done
