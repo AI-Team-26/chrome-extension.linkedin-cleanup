@@ -2,24 +2,24 @@
 
 ## Backlog
 
-- Feature 14 | Add a logger for the failures, like the section searches that don't find anything.
-  If "Your profile and resume" is not found for example we should report this in the log. ONLY ONCE, with the date.
-  Actually is a sort of report...
-  Separate file? Shown in the Options ?
-
 - Feature 15 | Position the job description section on the top
   It has to be moved as first in the parent container (DIV), so it is rendered on top.
 
 - Feature 16 | Current tests are practically useless without the real page.
-  Define a procedure to download hte real HTML page, and use that for tests.
+  Define a procedure to download the real HTML page, and use that for tests.
 
-- Feature 17 | Instead of "HIDE" the text should be "(<removed section>)"
+- Feature 17 | Instead of "HIDE" the text should be "({removed section>})".
   It will indicate what was hidden.
 
 - Feature 18 | Remove the "Is this information helpful?" section, does not need to be managed.
 - Bug 19 | Options page is way too small. All the page should be visible without need to scroll.
 - Feature 20 | The Highlight ow words should actually have 2 lists: Good and Bad, words in Good should be rendered green and words in the Bad list , in red color.
 - Feature 12 [OBSOLETE] | Move "People you can reach out to" box below the "About the job" box
+- Feature 14 [OBSOLETE] | Add a logger for the failures, like the section searches that don't find anything.
+  If "Your profile and resume" is not found for example we should report this in the log. ONLY ONCE, with the date.
+  Actually is a sort of report...
+  Separate file? Shown in the Options ?
+
 
 ## Done
 
