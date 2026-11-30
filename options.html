@@ -44,14 +44,26 @@
       li button:hover {
         transform: scale(1.25);
       }
-      input {
+      input[type="text"] {
         padding: 6px 10px;
         border: 1px solid #b3d7f2;
         border-radius: 6px;
       }
-      input:focus {
+      input[type="text"]:focus {
         outline: 2px solid #1192ff;
         border-color: #1192ff;
+      }
+      #section-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 1rem;
+      }
+      #section-list label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
       }
       #add-word,
       #save-words {
@@ -76,6 +88,9 @@
     </style>
   </head>
   <body>
+    <h1>Sections to hide</h1>
+    <p>Unchecked sections stay visible on the job page.</p>
+    <div id="section-list"></div>
     <h1>Highlight words</h1>
     <p>These words get highlighted inside the "About the job" section.</p>
     <ul id="word-list"></ul>

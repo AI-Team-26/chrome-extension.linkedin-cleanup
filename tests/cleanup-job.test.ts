@@ -13,12 +13,13 @@ vi.mock("../src/constants", async (importOriginal) => ({
 }))
 import {
   colors,
-  hideBoxRules,
-  hideBoxTextFontSize,
+  hideSectionRules,
+  hiddenMarkerFontSize,
+  hiddenSectionDefaults,
   jobDescriptionPadding,
   jobDescriptionRadius,
 } from "../src/constants"
-import { expandJobDescription, findAboutTheJob, highlightJobDescription, hideBoxes } from "../src/cleanup-job"
+import { expandJobDescription, findAboutTheJob, highlightJobDescription, hideSections } from "../src/cleanup-job"
 
 function countClicks(button: HTMLElement): () => number {
   let clicks = 0
@@ -31,7 +32,7 @@ describe("expandJobDescription", () => {
     document.body.innerHTML = ""
   })
 
-  // The more button only counts when it is inside the section box, two levels above the heading.
+  // The more button only counts when it is inside the section, two levels above the heading.
   function pageWithDescription(buttons: string, outside = ""): void {
     document.body.innerHTML = `<div id="section"><div><h2>About the job</h2></div>${buttons}</div>${outside}`
   }
@@ -83,22 +84,22 @@ describe("highlightJobDescription", () => {
     document.body.innerHTML = ""
   })
 
-  it("styles the section box and the heading", () => {
-    document.body.innerHTML = "<div id=box><div><h2>About the job</h2></div><div>We are looking for...</div></div>"
+  it("styles the section and the heading", () => {
+    document.body.innerHTML = "<div id=section><div><h2>About the job</h2></div><div>We are looking for...</div></div>"
     highlightJobDescription(findAboutTheJob(document)!)
     const heading = document.querySelector("h2")!
-    const box = document.getElementById("box")!
+    const section = document.getElementById("section")!
     expect(heading.style.color).toBe(colors.highlight)
-    expect(box.style.backgroundColor).toBe(colors.jobDescriptionBackground)
-    expect(box.style.border).toBe(colors.jobDescriptionBorder)
-    expect(box.style.borderRadius).toBe(jobDescriptionRadius)
-    expect(box.style.padding).toBe(jobDescriptionPadding)
+    expect(section.style.backgroundColor).toBe(colors.jobDescriptionBackground)
+    expect(section.style.border).toBe(colors.jobDescriptionBorder)
+    expect(section.style.borderRadius).toBe(jobDescriptionRadius)
+    expect(section.style.padding).toBe(jobDescriptionPadding)
   })
 
   it("works when the heading is a P element", () => {
-    document.body.innerHTML = "<div id=box><div><p>About the job</p></div><div>Text</div></div>"
+    document.body.innerHTML = "<div id=section><div><p>About the job</p></div><div>Text</div></div>"
     highlightJobDescription(findAboutTheJob(document)!)
-    expect(document.getElementById("box")!.style.border).toBe(colors.jobDescriptionBorder)
+    expect(document.getElementById("section")!.style.border).toBe(colors.jobDescriptionBorder)
   })
 
   it("finds no section for other headings", () => {
@@ -111,11 +112,11 @@ describe("highlightJobDescription", () => {
     expect(findAboutTheJob(document)).toBeNull()
   })
 
-  it("styles the box even when the description is not loaded yet", () => {
-    document.body.innerHTML = "<div id=box><div><h2>About the job</h2></div></div>"
+  it("styles the section even when the description is not loaded yet", () => {
+    document.body.innerHTML = "<div id=section><div><h2>About the job</h2></div></div>"
     highlightJobDescription(findAboutTheJob(document)!)
     expect(document.querySelector("h2")!.style.color).toBe(colors.highlight)
-    expect(document.getElementById("box")!.style.border).toBe(colors.jobDescriptionBorder)
+    expect(document.getElementById("section")!.style.border).toBe(colors.jobDescriptionBorder)
   })
 })
 
@@ -137,103 +138,103 @@ describe("sharing one found section", () => {
   })
 })
 
-describe("hideBoxes: compare applicants box", () => {
+describe("hideSections: compare applicants section", () => {
   const TEXT = "See how you compare to over 100 other applicants"
-  const PARENT_BOX_LEVEL = hideBoxRules.find((rule) => rule.selector === "p")!.parentLevel
+  const PARENT_LEVEL = hideSectionRules.find((rule) => rule.selector === "p")!.parentLevel
 
   beforeEach(() => {
     document.body.innerHTML = ""
     mock.debug = false
   })
 
-  // The card text is in a P; the box to hide is PARENT_BOX_LEVEL parents above it.
+  // The card text is in a P; the section to hide is PARENT_LEVEL parents above it.
   // Build that structure from the rule so the tests follow level changes.
-  function boxWithText(text: string, id = "box", extra = ""): string {
+  function sectionWithText(text: string, id = "section", extra = ""): string {
     let inner = `<p>${text}</p>`
-    for (let level = 1; level < PARENT_BOX_LEVEL; level++) inner = `<div>${inner}</div>`
+    for (let level = 1; level < PARENT_LEVEL; level++) inner = `<div>${inner}</div>`
     return `<div id="${id}">${inner}${extra}</div>`
   }
 
-  function pageWithBox(inner: string): void {
+  function pageWithSection(inner: string): void {
     document.body.innerHTML = `<div id="page">${inner}</div>`
   }
 
-  function markerOf(box: HTMLElement): HTMLElement {
-    return box.previousElementSibling as HTMLElement
+  function markerOf(section: HTMLElement): HTMLElement {
+    return section.previousElementSibling as HTMLElement
   }
 
-  it("hides the box above the P and puts a HIDDEN text in its place", () => {
-    pageWithBox(boxWithText(TEXT, "box", "<button>Try Premium</button>"))
-    hideBoxes()
-    const box = document.getElementById("box")!
-    expect(box.style.display).toBe("none")
-    const marker = markerOf(box)
+  it("hides the section above the P and puts a HIDDEN text in its place", () => {
+    pageWithSection(sectionWithText(TEXT, "section", "<button>Try Premium</button>"))
+    hideSections()
+    const section = document.getElementById("section")!
+    expect(section.style.display).toBe("none")
+    const marker = markerOf(section)
     expect(marker.textContent).toBe("HIDDEN")
-    expect(marker.style.color).toBe(colors.hideBoxText)
-    expect(marker.style.fontSize).toBe(hideBoxTextFontSize)
+    expect(marker.style.color).toBe(colors.hiddenMarker)
+    expect(marker.style.fontSize).toBe(hiddenMarkerFontSize)
     expect(marker.style.textAlign).toBe("center")
   })
 
-  it("clicks the HIDDEN text to show the box again, and again to hide it", () => {
-    pageWithBox(boxWithText(TEXT))
-    hideBoxes()
-    const box = document.getElementById("box")!
-    const marker = markerOf(box)
+  it("clicks the HIDDEN text to show the section again, and again to hide it", () => {
+    pageWithSection(sectionWithText(TEXT))
+    hideSections()
+    const section = document.getElementById("section")!
+    const marker = markerOf(section)
     marker.click()
-    expect(box.style.display).toBe("")
+    expect(section.style.display).toBe("")
     marker.click()
-    expect(box.style.display).toBe("none")
+    expect(section.style.display).toBe("none")
   })
 
   it("adds only one HIDDEN text when called again", () => {
-    pageWithBox(boxWithText(TEXT))
-    hideBoxes()
-    hideBoxes()
-    expect(document.querySelectorAll("#page > div")).toHaveLength(2) // marker + box
+    pageWithSection(sectionWithText(TEXT))
+    hideSections()
+    hideSections()
+    expect(document.querySelectorAll("#page > div")).toHaveLength(2) // marker + section
   })
 
-  it("keeps content before and after the box", () => {
-    pageWithBox(`<p>Job title</p>${boxWithText(TEXT)}<p>About the job</p>`)
-    hideBoxes()
-    expect(document.getElementById("box")!.style.display).toBe("none")
+  it("keeps content before and after the section", () => {
+    pageWithSection(`<p>Job title</p>${sectionWithText(TEXT)}<p>About the job</p>`)
+    hideSections()
+    expect(document.getElementById("section")!.style.display).toBe("none")
     expect(document.body.textContent).toContain("Job title")
     expect(document.body.textContent).toContain("About the job")
   })
 
   it("matches text with extra spaces around it", () => {
-    pageWithBox(boxWithText(`  ${TEXT}  `))
-    hideBoxes()
-    expect(document.getElementById("box")!.style.display).toBe("none")
+    pageWithSection(sectionWithText(`  ${TEXT}  `))
+    hideSections()
+    expect(document.getElementById("section")!.style.display).toBe("none")
   })
 
-  it("leaves boxes where the phrase is not at the start", () => {
-    pageWithBox(boxWithText(`Applicants: ${TEXT}`, "keep"))
-    hideBoxes()
+  it("leaves sections where the phrase is not at the start", () => {
+    pageWithSection(sectionWithText(`Applicants: ${TEXT}`, "keep"))
+    hideSections()
     expect(document.getElementById("keep")!.style.display).toBe("")
   })
 
   it("matches the exact case only", () => {
-    pageWithBox(boxWithText(TEXT.toLowerCase(), "keep"))
-    hideBoxes()
+    pageWithSection(sectionWithText(TEXT.toLowerCase(), "keep"))
+    hideSections()
     expect(document.getElementById("keep")!.style.display).toBe("")
   })
 
   it("matches text without the word over", () => {
-    pageWithBox(boxWithText("See how you compare to 100 other applicants"))
-    hideBoxes()
-    expect(document.getElementById("box")!.style.display).toBe("none")
+    pageWithSection(sectionWithText("See how you compare to 100 other applicants"))
+    hideSections()
+    expect(document.getElementById("section")!.style.display).toBe("none")
   })
 
-  it("keeps a big container that starts with the box text visible", () => {
-    pageWithBox(`${boxWithText(TEXT)}<div>About the job ${"job description ".repeat(50)}</div>`)
-    hideBoxes()
-    expect(document.getElementById("box")!.style.display).toBe("none")
+  it("keeps a big container that starts with the section text visible", () => {
+    pageWithSection(`${sectionWithText(TEXT)}<div>About the job ${"job description ".repeat(50)}</div>`)
+    hideSections()
+    expect(document.getElementById("section")!.style.display).toBe("none")
     expect(document.getElementById("page")!.style.display).toBe("")
   })
 
   it("hides nothing when the P has too few parents above it", () => {
     document.body.innerHTML = `<p>${TEXT}</p>`
-    hideBoxes()
+    hideSections()
     expect(document.body.querySelector("div")).toBeNull()
   })
 
@@ -242,31 +243,31 @@ describe("hideBoxes: compare applicants box", () => {
       mock.debug = true
     })
 
-    it("keeps the box visible and marks it with a red border", () => {
-      pageWithBox(boxWithText(TEXT, "box", "<button>Try Premium</button>"))
-      hideBoxes()
-      const box = document.getElementById("box")!
-      expect(box.style.display).toBe("")
-      expect(box.style.border).toBe(colors.debugBorder)
-      expect(document.querySelector("#page > div")).toBe(box) // no marker added
+    it("keeps the section visible and marks it with a red border", () => {
+      pageWithSection(sectionWithText(TEXT, "section", "<button>Try Premium</button>"))
+      hideSections()
+      const section = document.getElementById("section")!
+      expect(section.style.display).toBe("")
+      expect(section.style.border).toBe(colors.debugBorder)
+      expect(document.querySelector("#page > div")).toBe(section) // no marker added
     })
 
     it("leaves other divs without a border", () => {
-      pageWithBox(boxWithText(`Applicants: ${TEXT}`, "keep"))
-      hideBoxes()
+      pageWithSection(sectionWithText(`Applicants: ${TEXT}`, "keep"))
+      hideSections()
       expect(document.getElementById("keep")!.style.border).toBe("")
     })
 
-    it("does not mark the big container around the box", () => {
-      pageWithBox(`${boxWithText(TEXT)}<div>About the job ${"job description ".repeat(50)}</div>`)
-      hideBoxes()
+    it("does not mark the big container around the section", () => {
+      pageWithSection(`${sectionWithText(TEXT)}<div>About the job ${"job description ".repeat(50)}</div>`)
+      hideSections()
       expect(document.getElementById("page")!.style.border).toBe("")
-      expect(document.getElementById("box")!.style.border).toBe(colors.debugBorder)
+      expect(document.getElementById("section")!.style.border).toBe(colors.debugBorder)
     })
   })
 })
 
-describe("hideBoxes: helpful information box", () => {
+describe("hideSections: helpful information section", () => {
   const TEXT = "Is this information helpful?"
 
   beforeEach(() => {
@@ -275,141 +276,197 @@ describe("hideBoxes: helpful information box", () => {
   })
 
   it("hides the parent DIV of the element with the text", () => {
-    document.body.innerHTML = `<div id="page"><div id="box"><span>${TEXT}</span><button>Yes</button><button>No</button></div></div>`
-    hideBoxes()
-    const box = document.getElementById("box")!
-    expect(box.style.display).toBe("none")
-    const marker = box.previousElementSibling as HTMLElement
+    document.body.innerHTML = `<div id="page"><div id="section"><span>${TEXT}</span><button>Yes</button><button>No</button></div></div>`
+    hideSections()
+    const section = document.getElementById("section")!
+    expect(section.style.display).toBe("none")
+    const marker = section.previousElementSibling as HTMLElement
     expect(marker.textContent).toBe("HIDDEN")
     expect(document.getElementById("page")!.style.display).toBe("")
   })
 
   it("matches the text inside a longer sentence", () => {
-    document.body.innerHTML = `<div id="box"><p>Thanks! ${TEXT} Choose yes or no.</p></div>`
-    hideBoxes()
-    expect(document.getElementById("box")!.style.display).toBe("none")
+    document.body.innerHTML = `<div id="section"><p>Thanks! ${TEXT} Choose yes or no.</p></div>`
+    hideSections()
+    expect(document.getElementById("section")!.style.display).toBe("none")
   })
 
   it("hides only the parent DIV of the text element, not the bigger containers", () => {
-    document.body.innerHTML = `<div id="outer"><div id="box"><div id="parent"><p>${TEXT}</p></div></div><p>Other content</p></div>`
-    hideBoxes()
+    document.body.innerHTML = `<div id="outer"><div id="section"><div id="parent"><p>${TEXT}</p></div></div><p>Other content</p></div>`
+    hideSections()
     expect(document.getElementById("parent")!.style.display).toBe("none")
-    expect(document.getElementById("box")!.style.display).toBe("")
+    expect(document.getElementById("section")!.style.display).toBe("")
     expect(document.getElementById("outer")!.style.display).toBe("")
   })
 
-  it("clicks the HIDDEN text to show the box again", () => {
-    document.body.innerHTML = `<div id="box"><p>${TEXT}</p></div>`
-    hideBoxes()
-    const box = document.getElementById("box")!
-    const marker = box.previousElementSibling as HTMLElement
+  it("clicks the HIDDEN text to show the section again", () => {
+    document.body.innerHTML = `<div id="section"><p>${TEXT}</p></div>`
+    hideSections()
+    const section = document.getElementById("section")!
+    const marker = section.previousElementSibling as HTMLElement
     marker.click()
-    expect(box.style.display).toBe("")
+    expect(section.style.display).toBe("")
   })
 
   it("adds only one HIDDEN text when called again", () => {
-    document.body.innerHTML = `<div id="page"><div id="box"><p>${TEXT}</p></div></div>`
-    hideBoxes()
-    hideBoxes()
-    expect(document.querySelectorAll("#page > div")).toHaveLength(2) // marker + box
+    document.body.innerHTML = `<div id="page"><div id="section"><p>${TEXT}</p></div></div>`
+    hideSections()
+    hideSections()
+    expect(document.querySelectorAll("#page > div")).toHaveLength(2) // marker + section
   })
 
-  it("leaves boxes without the text alone", () => {
+  it("leaves sections without the text alone", () => {
     document.body.innerHTML = `<div id="keep"><p>Is this job helpful?</p></div>`
-    hideBoxes()
+    hideSections()
     expect(document.getElementById("keep")!.style.display).toBe("")
   })
 
   it("does nothing when the text is not inside a DIV", () => {
     document.body.innerHTML = `<p>${TEXT}</p>`
-    hideBoxes()
+    hideSections()
     expect(document.querySelector("div")).toBeNull()
     expect(document.querySelector("p")!.style.display).toBe("")
   })
 
-  it("with DEBUG on, keeps the box visible and marks it with a red border", () => {
+  it("with DEBUG on, keeps the section visible and marks it with a red border", () => {
     mock.debug = true
-    document.body.innerHTML = `<div id="box"><p>${TEXT}</p></div>`
-    hideBoxes()
-    const box = document.getElementById("box")!
-    expect(box.style.display).toBe("")
-    expect(box.style.border).toBe(colors.debugBorder)
+    document.body.innerHTML = `<div id="section"><p>${TEXT}</p></div>`
+    hideSections()
+    const section = document.getElementById("section")!
+    expect(section.style.display).toBe("")
+    expect(section.style.border).toBe(colors.debugBorder)
   })
 })
 
-describe("hideBoxes: unlock hiring insights box", () => {
+describe("hideSections: unlock hiring insights section", () => {
   const TEXT = "Unlock hiring insights about applicants"
-  const PARENT_BOX_LEVEL = hideBoxRules.find((rule) => rule.selector === "h2")!.parentLevel
+  const PARENT_LEVEL = hideSectionRules.find((rule) => rule.selector === "h2")!.parentLevel
 
   beforeEach(() => {
     document.body.innerHTML = ""
     mock.debug = false
   })
 
-  // The title is an H2; the card box to hide is PARENT_BOX_LEVEL parents above it.
-  function boxWithTitle(title: string, id = "box", extra = ""): string {
+  // The title is an H2; the card section to hide is PARENT_LEVEL parents above it.
+  function sectionWithTitle(title: string, id = "section", extra = ""): string {
     let inner = `<h2>${title}</h2>`
-    for (let level = 1; level < PARENT_BOX_LEVEL; level++) inner = `<div>${inner}</div>`
+    for (let level = 1; level < PARENT_LEVEL; level++) inner = `<div>${inner}</div>`
     return `<div id="${id}">${inner}${extra}</div>`
   }
 
-  function markerOf(box: HTMLElement): HTMLElement {
-    return box.previousElementSibling as HTMLElement
+  function markerOf(section: HTMLElement): HTMLElement {
+    return section.previousElementSibling as HTMLElement
   }
 
-  it("hides the box above the H2 and puts a HIDDEN text in its place", () => {
-    document.body.innerHTML = `<div id="page">${boxWithTitle(TEXT, "box", "<button>Try Premium</button>")}</div>`
-    hideBoxes()
-    const box = document.getElementById("box")!
-    expect(box.style.display).toBe("none")
-    expect(markerOf(box).textContent).toBe("HIDDEN")
+  it("hides the section above the H2 and puts a HIDDEN text in its place", () => {
+    document.body.innerHTML = `<div id="page">${sectionWithTitle(TEXT, "section", "<button>Try Premium</button>")}</div>`
+    hideSections()
+    const section = document.getElementById("section")!
+    expect(section.style.display).toBe("none")
+    expect(markerOf(section).textContent).toBe("HIDDEN")
     expect(document.getElementById("page")!.style.display).toBe("")
   })
 
-  it("clicks the HIDDEN text to show the box again, and again to hide it", () => {
-    document.body.innerHTML = boxWithTitle(TEXT)
-    hideBoxes()
-    const box = document.getElementById("box")!
-    const marker = markerOf(box)
+  it("clicks the HIDDEN text to show the section again, and again to hide it", () => {
+    document.body.innerHTML = sectionWithTitle(TEXT)
+    hideSections()
+    const section = document.getElementById("section")!
+    const marker = markerOf(section)
     marker.click()
-    expect(box.style.display).toBe("")
+    expect(section.style.display).toBe("")
     marker.click()
-    expect(box.style.display).toBe("none")
+    expect(section.style.display).toBe("none")
   })
 
   it("adds only one HIDDEN text when called again", () => {
-    document.body.innerHTML = `<div id="page">${boxWithTitle(TEXT)}</div>`
-    hideBoxes()
-    hideBoxes()
-    expect(document.querySelectorAll("#page > div")).toHaveLength(2) // marker + box
+    document.body.innerHTML = `<div id="page">${sectionWithTitle(TEXT)}</div>`
+    hideSections()
+    hideSections()
+    expect(document.querySelectorAll("#page > div")).toHaveLength(2) // marker + section
   })
 
-  it("leaves boxes where the text is not at the start", () => {
-    document.body.innerHTML = boxWithTitle(`Applicants: ${TEXT}`, "keep")
-    hideBoxes()
+  it("leaves sections where the text is not at the start", () => {
+    document.body.innerHTML = sectionWithTitle(`Applicants: ${TEXT}`, "keep")
+    hideSections()
     expect(document.getElementById("keep")!.style.display).toBe("")
   })
 
-  it("leaves a box with a similar title alone", () => {
-    document.body.innerHTML = boxWithTitle("Unlock hiring insights", "keep")
-    hideBoxes()
+  it("leaves a section with a similar title alone", () => {
+    document.body.innerHTML = sectionWithTitle("Unlock hiring insights", "keep")
+    hideSections()
     expect(document.getElementById("keep")!.style.display).toBe("")
   })
 
   it("does nothing when the H2 has too few parents above it", () => {
     document.body.innerHTML = `<h2>${TEXT}</h2>`
-    hideBoxes()
+    hideSections()
     expect(document.body.querySelector("div")).toBeNull()
     expect(document.querySelector("h2")!.style.display).toBe("")
   })
 
-  it("with DEBUG on, keeps the box visible and marks it with a red border", () => {
+  it("with DEBUG on, keeps the section visible and marks it with a red border", () => {
     mock.debug = true
-    document.body.innerHTML = boxWithTitle(TEXT, "box", "<button>Try Premium</button>")
-    hideBoxes()
-    const box = document.getElementById("box")!
-    expect(box.style.display).toBe("")
-    expect(box.style.border).toBe(colors.debugBorder)
+    document.body.innerHTML = sectionWithTitle(TEXT, "section", "<button>Try Premium</button>")
+    hideSections()
+    const section = document.getElementById("section")!
+    expect(section.style.display).toBe("")
+    expect(section.style.border).toBe(colors.debugBorder)
     expect(document.querySelector("div[data-hidden]")).toBeNull()
+  })
+})
+
+describe("hideSections: sections turned off in the options", () => {
+  const PROFILE_TEXT = "Your profile and resume 3+ years"
+  const PARENT_LEVEL = hideSectionRules.find((rule) => rule.key === "profileAndResume")!.parentLevel
+
+  beforeEach(() => {
+    document.body.innerHTML = ""
+    mock.debug = false
+  })
+
+  function profilePage(): void {
+    let inner = `<div>${PROFILE_TEXT}</div>`
+    for (let level = 1; level < PARENT_LEVEL; level++) inner = `<div>${inner}</div>`
+    document.body.innerHTML = `<div id="page"><div id="section">${inner}</div></div>`
+  }
+
+  it("leaves the section visible and puts no HIDDEN text when its setting is false", () => {
+    profilePage()
+    hideSections(document, { ...hiddenSectionDefaults, profileAndResume: false })
+    expect(document.getElementById("section")!.style.display).toBe("")
+    expect(document.querySelector("div[data-hidden]")).toBeNull()
+    expect(document.querySelector("div[data-hidden-marker]")).toBeNull()
+  })
+
+  it("treats a missing key as enabled", () => {
+    profilePage()
+    hideSections(document, {})
+    expect(document.getElementById("section")!.style.display).toBe("none")
+  })
+
+  it("shows the section again when its setting turns off", () => {
+    profilePage()
+    hideSections()
+    hideSections(document, { ...hiddenSectionDefaults, profileAndResume: false })
+    expect(document.getElementById("section")!.style.display).toBe("")
+    expect(document.querySelector("div[data-hidden-marker]")).toBeNull()
+    expect(document.querySelectorAll("#page > div")).toHaveLength(1) // only the section
+  })
+
+  it("hides the section again when its setting turns back on", () => {
+    profilePage()
+    hideSections(document, { ...hiddenSectionDefaults, profileAndResume: false })
+    hideSections()
+    expect(document.getElementById("section")!.style.display).toBe("none")
+    expect(document.querySelector("div[data-hidden-marker]")!.textContent).toBe("HIDDEN")
+  })
+
+  it("with DEBUG on, marks the section only while its setting is true", () => {
+    mock.debug = true
+    profilePage()
+    hideSections(document, { ...hiddenSectionDefaults, profileAndResume: false })
+    expect(document.getElementById("section")!.style.border).toBe("")
+    hideSections()
+    expect(document.getElementById("section")!.style.border).toBe(colors.debugBorder)
   })
 })

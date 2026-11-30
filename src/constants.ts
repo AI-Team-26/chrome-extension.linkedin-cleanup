@@ -5,15 +5,15 @@ export const colors = {
   jobDescriptionBorder: "2px solid #d13100",
   highlight: "#d13100",
   debugBorder: "2px solid red",
-  hideBoxText: "#d13100",
+  hiddenMarker: "#d13100",
 }
 
-export const hideBoxTextFontSize = "8pt"
+export const hiddenMarkerFontSize = "8pt"
 
 // Words highlighted in the job description until the user saves their own list.
 export const defaultHighlightWords = ["Java", ".net", "Rust", "Oracle", "C++"]
 
-// Set "DEBUG" = true to highlight boxes instead of hide
+// Set "DEBUG" = true to mark the sections instead of hiding them
 export const DEBUG = false
 
 export const jobDescriptionRadius = "5px"
@@ -21,15 +21,61 @@ export const jobDescriptionPadding = "5px"
 export const jobsPathPrefix = "/jobs/"
 
 export const ABOUT_THE_JOB = "About the job"
-export const ABOUT_THE_JOB_PARENT_BOX_LEVEL = 2 // The box to remove is this many parents above it.
+export const ABOUT_THE_JOB_PARENT_LEVEL = 2 // The section starts this many parents above its heading.
 
-// Each rule hides a box on the job page: find the innermost element matching
-// the selector whose text matches, then hide the DIV that many parents above it.
-export type HideBoxRule = { text: string; atStart: boolean; selector: string; parentLevel: number }
+// The job page is a main container holding one section after another.
+// Each rule finds a section by its text: take the innermost element matching the
+// selector whose text matches, then the section is that many parents above it.
+export type SectionKey = "compareApplicants" | "profileAndResume" | "helpfulInfo" | "hiringInsights"
 
-export const hideBoxRules: HideBoxRule[] = [
-  { text: "See how you compare to ", atStart: true, selector: "p", parentLevel: 4 },
-  { text: "Your profile and resume ", atStart: true, selector: "div", parentLevel: 7 },
-  { text: "Is this information helpful?", atStart: false, selector: "div", parentLevel: 0 },
-  { text: "Unlock hiring insights ", atStart: true, selector: "h2", parentLevel: 3 },
+export type HideSectionRule = {
+  key: SectionKey
+  label: string
+  text: string
+  atStart: boolean
+  selector: string
+  parentLevel: number
+}
+
+// Every section is hidden unless the user turns it off in the Options page.
+export const hiddenSectionDefaults: Record<SectionKey, boolean> = {
+  compareApplicants: true,
+  profileAndResume: true,
+  helpfulInfo: true,
+  hiringInsights: true,
+}
+
+export const hideSectionRules: HideSectionRule[] = [
+  {
+    key: "compareApplicants",
+    label: "Compare to other applicants",
+    text: "See how you compare to ",
+    atStart: true,
+    selector: "p",
+    parentLevel: 4,
+  },
+  {
+    key: "profileAndResume",
+    label: "Your profile and resume",
+    text: "Your profile and resume ",
+    atStart: true,
+    selector: "div",
+    parentLevel: 7,
+  },
+  {
+    key: "helpfulInfo",
+    label: "Is this information helpful?",
+    text: "Is this information helpful?",
+    atStart: false,
+    selector: "div",
+    parentLevel: 0,
+  },
+  {
+    key: "hiringInsights",
+    label: "Unlock hiring insights",
+    text: "Unlock hiring insights ",
+    atStart: true,
+    selector: "h2",
+    parentLevel: 3,
+  },
 ]

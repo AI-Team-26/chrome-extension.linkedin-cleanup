@@ -1,14 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { defaultHighlightWords } from "../src/constants"
+import { defaultHighlightWords, hideSectionRules, hiddenSectionDefaults } from "../src/constants"
 import { initOptions } from "../src/options"
 
 const PAGE_HTML = `
+  <div id="section-list"></div>
   <ul id="word-list"></ul>
   <input id="new-word" type="text" />
   <button id="add-word">Add</button>
   <button id="save-words">Save</button>
   <span id="status"></span>
 `
+
+function listedSections(): HTMLInputElement[] {
+  return Array.from(document.querySelectorAll<HTMLInputElement>("#section-list input[type=checkbox]"))
+}
 
 function listedWords(): string[] {
   return Array.from(document.querySelectorAll("#word-list li")).map((li) => li.firstChild?.textContent ?? "")
@@ -22,7 +27,7 @@ async function setUpPage(): Promise<void> {
 
 describe("options page", () => {
   beforeEach(async () => {
-    await chrome.storage.sync.set({ highlightWords: defaultHighlightWords })
+    await chrome.storage.sync.set({ highlightWords: defaultHighlightWords, hiddenSections: hiddenSectionDefaults })
   })
 
   it("shows the stored word list", async () => {
@@ -93,5 +98,41 @@ describe("options page", () => {
     await Promise.resolve()
     expect(status.textContent).toBe("Saved")
     expect(status.classList.contains("error")).toBe(false)
+  })
+
+  it("shows one checked section for each hide rule", async () => {
+    await setUpPage()
+    expect(listedSections()).toHaveLength(hideSectionRules.length)
+    for (const checkbox of listedSections()) expect(checkbox.checked).toBe(true)
+    expect(document.querySelector("#section-list")!.textContent).toContain("Your profile and resume")
+  })
+
+  it("shows a stored section setting as unchecked", async () => {
+    await chrome.storage.sync.set({ hiddenSections: { ...hiddenSectionDefaults, profileAndResume: false } })
+    await setUpPage()
+    const checkbox = listedSections()[hideSectionRules.findIndex((rule) => rule.key === "profileAndResume")]
+    expect(checkbox.checked).toBe(false)
+  })
+
+  it("saves the section settings with the word list", async () => {
+    await setUpPage()
+    const checkbox = listedSections()[hideSectionRules.findIndex((rule) => rule.key === "profileAndResume")]
+    checkbox.checked = false
+    checkbox.dispatchEvent(new Event("change"))
+    document.querySelector<HTMLButtonElement>("#save-words")!.click()
+    await Promise.resolve()
+    const stored = await chrome.storage.sync.get({ hiddenSections: hiddenSectionDefaults })
+    expect(stored.hiddenSections).toEqual({ ...hiddenSectionDefaults, profileAndResume: false })
+  })
+
+  it("clears the Saved status when a section setting changes", async () => {
+    await setUpPage()
+    document.querySelector<HTMLButtonElement>("#save-words")!.click()
+    await Promise.resolve()
+    expect(document.querySelector("#status")!.textContent).toBe("Saved")
+    const checkbox = listedSections()[0]
+    checkbox.checked = false
+    checkbox.dispatchEvent(new Event("change"))
+    expect(document.querySelector("#status")!.textContent).toBe("")
   })
 })
