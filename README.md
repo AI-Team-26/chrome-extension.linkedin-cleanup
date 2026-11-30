@@ -8,12 +8,12 @@ Tool for edit the SVG: https://svg.design/editor
 
 ## Features
 
-- Expand the job description box on every job that is clicked
+- Expand the job description section on every job that is clicked
 - Highlight the job description
-- Hide the "See how you compare to ... applicants" box behind a tiny red HIDDEN text; click it to show the box again
-- Hide the "Is this information helpful?" box the same way
-- Hide the "Unlock hiring insights ..." box the same way
-- Choose in the Options page which boxes get hidden (the "Your profile and resume" box too)
+- Hide the "See how you compare to ... applicants" section behind a tiny red HIDDEN text; click it to show the section again
+- Hide the "Is this information helpful?" section the same way
+- Hide the "Unlock hiring insights ..." section the same way
+- Choose in the Options page which sections get hidden (the "Your profile and resume" section too)
 
 ## Install the extension
 

@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { defaultHighlightWords, hideBoxRules, hiddenBoxDefaults } from "../src/constants"
+import { defaultHighlightWords, hideSectionRules, hiddenSectionDefaults } from "../src/constants"
 import { initOptions } from "../src/options"
 
 const PAGE_HTML = `
-  <div id="box-list"></div>
+  <div id="section-list"></div>
   <ul id="word-list"></ul>
   <input id="new-word" type="text" />
   <button id="add-word">Add</button>
@@ -11,8 +11,8 @@ const PAGE_HTML = `
   <span id="status"></span>
 `
 
-function listedBoxes(): HTMLInputElement[] {
-  return Array.from(document.querySelectorAll<HTMLInputElement>("#box-list input[type=checkbox]"))
+function listedSections(): HTMLInputElement[] {
+  return Array.from(document.querySelectorAll<HTMLInputElement>("#section-list input[type=checkbox]"))
 }
 
 function listedWords(): string[] {
@@ -27,7 +27,7 @@ async function setUpPage(): Promise<void> {
 
 describe("options page", () => {
   beforeEach(async () => {
-    await chrome.storage.sync.set({ highlightWords: defaultHighlightWords, hiddenBoxes: hiddenBoxDefaults })
+    await chrome.storage.sync.set({ highlightWords: defaultHighlightWords, hiddenSections: hiddenSectionDefaults })
   })
 
   it("shows the stored word list", async () => {
@@ -100,37 +100,37 @@ describe("options page", () => {
     expect(status.classList.contains("error")).toBe(false)
   })
 
-  it("shows one checked box for each hide rule", async () => {
+  it("shows one checked section for each hide rule", async () => {
     await setUpPage()
-    expect(listedBoxes()).toHaveLength(hideBoxRules.length)
-    for (const checkbox of listedBoxes()) expect(checkbox.checked).toBe(true)
-    expect(document.querySelector("#box-list")!.textContent).toContain("Your profile and resume")
+    expect(listedSections()).toHaveLength(hideSectionRules.length)
+    for (const checkbox of listedSections()) expect(checkbox.checked).toBe(true)
+    expect(document.querySelector("#section-list")!.textContent).toContain("Your profile and resume")
   })
 
-  it("shows a stored box setting as unchecked", async () => {
-    await chrome.storage.sync.set({ hiddenBoxes: { ...hiddenBoxDefaults, profileAndResume: false } })
+  it("shows a stored section setting as unchecked", async () => {
+    await chrome.storage.sync.set({ hiddenSections: { ...hiddenSectionDefaults, profileAndResume: false } })
     await setUpPage()
-    const checkbox = listedBoxes()[hideBoxRules.findIndex((rule) => rule.key === "profileAndResume")]
+    const checkbox = listedSections()[hideSectionRules.findIndex((rule) => rule.key === "profileAndResume")]
     expect(checkbox.checked).toBe(false)
   })
 
-  it("saves the box settings with the word list", async () => {
+  it("saves the section settings with the word list", async () => {
     await setUpPage()
-    const checkbox = listedBoxes()[hideBoxRules.findIndex((rule) => rule.key === "profileAndResume")]
+    const checkbox = listedSections()[hideSectionRules.findIndex((rule) => rule.key === "profileAndResume")]
     checkbox.checked = false
     checkbox.dispatchEvent(new Event("change"))
     document.querySelector<HTMLButtonElement>("#save-words")!.click()
     await Promise.resolve()
-    const stored = await chrome.storage.sync.get({ hiddenBoxes: hiddenBoxDefaults })
-    expect(stored.hiddenBoxes).toEqual({ ...hiddenBoxDefaults, profileAndResume: false })
+    const stored = await chrome.storage.sync.get({ hiddenSections: hiddenSectionDefaults })
+    expect(stored.hiddenSections).toEqual({ ...hiddenSectionDefaults, profileAndResume: false })
   })
 
-  it("clears the Saved status when a box setting changes", async () => {
+  it("clears the Saved status when a section setting changes", async () => {
     await setUpPage()
     document.querySelector<HTMLButtonElement>("#save-words")!.click()
     await Promise.resolve()
     expect(document.querySelector("#status")!.textContent).toBe("Saved")
-    const checkbox = listedBoxes()[0]
+    const checkbox = listedSections()[0]
     checkbox.checked = false
     checkbox.dispatchEvent(new Event("change"))
     expect(document.querySelector("#status")!.textContent).toBe("")

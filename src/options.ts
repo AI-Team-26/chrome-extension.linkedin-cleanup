@@ -1,20 +1,20 @@
 // Options page: edit the list of words highlighted in the job description and
-// choose which boxes get hidden. Saving writes chrome.storage.sync, so open job
-// pages pick the changes up live.
+// choose which sections get hidden. Saving writes chrome.storage.sync, so open
+// job pages pick the changes up live.
 
-import { defaultHighlightWords, hideBoxRules, hiddenBoxDefaults, type BoxKey } from "./constants"
+import { defaultHighlightWords, hideSectionRules, hiddenSectionDefaults, type SectionKey } from "./constants"
 
 export function initOptions(): void {
   const list = document.querySelector<HTMLUListElement>("#word-list")
   const input = document.querySelector<HTMLInputElement>("#new-word")
   const addButton = document.querySelector<HTMLButtonElement>("#add-word")
-  const boxList = document.querySelector<HTMLDivElement>("#box-list")
+  const sectionList = document.querySelector<HTMLDivElement>("#section-list")
   const saveButton = document.querySelector<HTMLButtonElement>("#save-words")
   const status = document.querySelector<HTMLSpanElement>("#status")
-  if (!list || !input || !addButton || !boxList || !saveButton || !status) return
+  if (!list || !input || !addButton || !sectionList || !saveButton || !status) return
 
   let words: string[] = []
-  let boxes: Record<BoxKey, boolean> = { ...hiddenBoxDefaults }
+  let sections: Record<SectionKey, boolean> = { ...hiddenSectionDefaults }
 
   // The page content changed, so any earlier save result no longer applies.
   const clearStatus = (): void => {
@@ -39,29 +39,31 @@ export function initOptions(): void {
     }
   }
 
-  const renderBoxes = (): void => {
+  const renderSections = (): void => {
     clearStatus()
-    boxList.innerHTML = ""
-    for (const rule of hideBoxRules) {
+    sectionList.innerHTML = ""
+    for (const rule of hideSectionRules) {
       const label = document.createElement("label")
       const checkbox = document.createElement("input")
       checkbox.type = "checkbox"
-      checkbox.checked = boxes[rule.key] !== false
+      checkbox.checked = sections[rule.key] !== false
       checkbox.addEventListener("change", () => {
-        boxes = { ...boxes, [rule.key]: checkbox.checked }
+        sections = { ...sections, [rule.key]: checkbox.checked }
         clearStatus()
       })
-      label.append(checkbox, ` Hide the "${rule.text.trim()}" box`)
-      boxList.append(label)
+      label.append(checkbox, ` Hide the "${rule.label}" section`)
+      sectionList.append(label)
     }
   }
 
-  chrome.storage.sync.get({ highlightWords: defaultHighlightWords, hiddenBoxes: hiddenBoxDefaults }).then((stored) => {
-    words = stored.highlightWords as string[]
-    boxes = { ...hiddenBoxDefaults, ...(stored.hiddenBoxes as Partial<Record<BoxKey, boolean>>) }
-    renderWords()
-    renderBoxes()
-  })
+  chrome.storage.sync
+    .get({ highlightWords: defaultHighlightWords, hiddenSections: hiddenSectionDefaults })
+    .then((stored) => {
+      words = stored.highlightWords as string[]
+      sections = { ...hiddenSectionDefaults, ...(stored.hiddenSections as Partial<Record<SectionKey, boolean>>) }
+      renderWords()
+      renderSections()
+    })
 
   addButton.addEventListener("click", () => {
     const word = input.value.trim()
@@ -74,7 +76,7 @@ export function initOptions(): void {
 
   saveButton.addEventListener("click", () => {
     chrome.storage.sync
-      .set({ highlightWords: words, hiddenBoxes: boxes })
+      .set({ highlightWords: words, hiddenSections: sections })
       .then(() => {
         status.classList.remove("error")
         status.textContent = "Saved"
