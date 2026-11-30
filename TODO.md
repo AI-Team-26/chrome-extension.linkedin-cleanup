@@ -14,6 +14,8 @@
   Define a procedure to download hte real HTML page, and use that for tests.
 
 - Bug 15 | "Your profile and resume" section is not hidden.
+  Likely cause: the `parentLevel` numbers count the wrappers inside each section. Find the sections as
+  children of the main container instead, so a new wrapper from LinkedIn cannot break the match.
 - Feature 17 | Instead of "HIDE" the text should be "(<removed section>)"
   It will indicate what was hidden.
 
