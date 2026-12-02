@@ -119,10 +119,9 @@ export function hideSections(
   settings: Partial<Record<SectionKey, boolean>> = hiddenSections,
 ): void {
   for (const rule of hideSectionRules) {
-    const matches = Array.from(root.querySelectorAll<HTMLElement>(rule.selector)).filter((el) => {
-      const text = el.textContent?.trim() ?? ""
-      return rule.atStart ? text.startsWith(rule.text) : text.includes(rule.text)
-    })
+    const matches = Array.from(root.querySelectorAll<HTMLElement>(rule.selector)).filter((el) =>
+      (el.textContent?.trim() ?? "").startsWith(rule.text),
+    )
     for (const el of matches) {
       if (matches.some((other) => other !== el && el.contains(other))) continue
       let section: HTMLElement | null = el
