@@ -25,14 +25,14 @@ export const ABOUT_THE_JOB_PARENT_LEVEL = 2 // The section starts this many pare
 
 // The job page is a main container holding one section after another.
 // Each rule finds a section by its text: take the innermost element matching the
-// selector whose text matches, then the section is that many parents above it.
-export type SectionKey = "compareApplicants" | "profileAndResume" | "helpfulInfo" | "hiringInsights"
+// selector whose text starts with the rule text, then the section is that many
+// parents above it.
+export type SectionKey = "compareApplicants" | "profileAndResume" | "hiringInsights"
 
 export type HideSectionRule = {
   key: SectionKey
   label: string
   text: string
-  atStart: boolean
   selector: string
   parentLevel: number
 }
@@ -41,7 +41,6 @@ export type HideSectionRule = {
 export const hiddenSectionDefaults: Record<SectionKey, boolean> = {
   compareApplicants: true,
   profileAndResume: true,
-  helpfulInfo: true,
   hiringInsights: true,
 }
 
@@ -50,7 +49,6 @@ export const hideSectionRules: HideSectionRule[] = [
     key: "compareApplicants",
     label: "Compare to other applicants",
     text: "See how you compare to ",
-    atStart: true,
     selector: "p",
     parentLevel: 4,
   },
@@ -58,23 +56,13 @@ export const hideSectionRules: HideSectionRule[] = [
     key: "profileAndResume",
     label: "Your profile and resume",
     text: "Your profile and resume ",
-    atStart: true,
     selector: "div",
     parentLevel: 7,
-  },
-  {
-    key: "helpfulInfo",
-    label: "Is this information helpful?",
-    text: "Is this information helpful?",
-    atStart: false,
-    selector: "div",
-    parentLevel: 0,
   },
   {
     key: "hiringInsights",
     label: "Unlock hiring insights",
     text: "Unlock hiring insights ",
-    atStart: true,
     selector: "h2",
     parentLevel: 3,
   },
