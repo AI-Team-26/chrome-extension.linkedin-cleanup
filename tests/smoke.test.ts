@@ -11,4 +11,12 @@ describe("manifest", () => {
   it("is a valid Manifest V3", () => {
     expect(manifest.manifest_version).toBe(3)
   })
+
+  // A default_popup would win over the side panel and bring back the toolbar menu.
+  it("serves the settings page from the side panel", () => {
+    expect(manifest.permissions).toContain("sidePanel")
+    expect(manifest.side_panel.default_path).toBe("options.html")
+    expect(manifest.background.service_worker).toBe("background.js")
+    expect(manifest.action.default_popup).toBeUndefined()
+  })
 })

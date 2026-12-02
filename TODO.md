@@ -11,7 +11,6 @@
 - Feature 17 | Instead of "HIDE" the text should be "({removed section>})".
   It will indicate what was hidden.
 
-- Bug 19 | Options page is way too small. All the page should be visible without need to scroll.
 - Feature 20 | The Highlight ow words should actually have 2 lists: Good and Bad, words in Good should be rendered green and words in the Bad list , in red color.
 - Feature 21 | Add the section with P starting by "See recent hiring trends for" to the sections to hide. Parendt DIV level is 5.
 - Feature 12 [OBSOLETE] | Move "People you can reach out to" box below the "About the job" box
@@ -22,6 +21,7 @@
 
 ## Done
 
+- [fix/19_side_panel_settings] Settings moved from the small embedded Options dialog to a side panel, opened by the extension icon.
 - [feat/18_remove_helpful_info_rule] Removed the "Is this information helpful?" hide rule; another section already covers it.
 - [feat/13_options_hide_profile_resume] Per-box checkboxes in the Options page, shared by all hide rules.
 - [feat/09_hide_unlock_hiring_insights] Hide the "Unlock hiring insights" box behind the HIDDEN text.

@@ -1,5 +1,5 @@
-// Separate build for the content script: MV3 content scripts cannot use ES
-// module imports, so this entry must stay a single self-contained file.
+// Separate build for the content script and the background worker: both must
+// stay single self-contained files, so they cannot share ES module chunks.
 // Runs after the options build and must not empty dist.
 import { fileURLToPath } from "url"
 import { dirname, resolve } from "path"
@@ -12,7 +12,10 @@ export default defineConfig({
     outDir: "dist",
     emptyOutDir: false,
     rollupOptions: {
-      input: { "cleanup-job": resolve(rootDir, "src/cleanup-job.ts") },
+      input: {
+        "cleanup-job": resolve(rootDir, "src/cleanup-job.ts"),
+        background: resolve(rootDir, "src/background.ts"),
+      },
       output: { entryFileNames: "[name].js" },
     },
   },

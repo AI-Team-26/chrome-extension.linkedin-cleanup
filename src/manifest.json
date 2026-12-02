@@ -3,10 +3,16 @@
   "name": "LInkedIn jobs cleanup",
   "description": "Show the full job description and remove annoying sections from the job page.",
   "version": "__VERSION__",
-  "permissions": ["storage"],
-  "options_ui": {
-    "page": "options.html",
-    "open_in_tab": false
+  "minimum_chrome_version": "114",
+  "permissions": ["storage", "sidePanel"],
+  "side_panel": {
+    "default_path": "options.html"
+  },
+  "action": {
+    "default_title": "LinkedIn cleanup settings"
+  },
+  "background": {
+    "service_worker": "background.js"
   },
   "icons": {
     "128": "images/icon.png"
