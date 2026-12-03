@@ -140,7 +140,7 @@ describe("sharing one found section", () => {
 
 describe("hideSections: compare applicants section", () => {
   const TEXT = "See how you compare to over 100 other applicants"
-  const PARENT_LEVEL = hideSectionRules.find((rule) => rule.selector === "p")!.parentLevel
+  const PARENT_LEVEL = hideSectionRules.find((rule) => rule.key === "compareApplicants")!.parentLevel
 
   beforeEach(() => {
     document.body.innerHTML = ""
@@ -341,6 +341,44 @@ describe("hideSections: unlock hiring insights section", () => {
     expect(section.style.display).toBe("")
     expect(section.style.border).toBe(colors.debugBorder)
     expect(document.querySelector("div[data-hidden]")).toBeNull()
+  })
+})
+
+describe("hideSections: recent hiring trends section", () => {
+  const TEXT = "See recent hiring trends for Software Development Engineer"
+  const RULE = hideSectionRules.find((rule) => rule.key === "recentHiringTrends")!
+
+  beforeEach(() => {
+    document.body.innerHTML = ""
+    mock.debug = false
+  })
+
+  // The card text is in a P; the section to hide is the rule's parent level above it.
+  function trendsPage(): void {
+    let inner = `<p><span>See recent hiring trends for </span><a href="/jobs/">Acme</a></p>`
+    for (let level = 1; level < RULE.parentLevel; level++) inner = `<div>${inner}</div>`
+    document.body.innerHTML = `<div id="page"><div id="section">${inner}</div></div>`
+  }
+
+  it("hides the section above the P and names it in the marker", () => {
+    trendsPage()
+    hideSections()
+    const section = document.getElementById("section")!
+    expect(section.style.display).toBe("none")
+    expect((section.previousElementSibling as HTMLElement).textContent).toBe(`(${RULE.label})`)
+  })
+
+  it("leaves the section visible when its setting is off", () => {
+    trendsPage()
+    hideSections(document, { ...hiddenSectionDefaults, recentHiringTrends: false })
+    expect(document.getElementById("section")!.style.display).toBe("")
+    expect(document.querySelector("div[data-hidden-marker]")).toBeNull()
+  })
+
+  it("keeps a section whose text only contains the phrase visible", () => {
+    document.body.innerHTML = `<div id="page"><div id="keep"><p>Applicants ${TEXT}</p></div></div>`
+    hideSections()
+    expect(document.getElementById("keep")!.style.display).toBe("")
   })
 })
 
