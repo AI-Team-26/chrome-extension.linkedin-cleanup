@@ -63,21 +63,45 @@
         gap: 6px;
         cursor: pointer;
       }
+      hr {
+        border: none;
+        border-top: 1px solid #b3d7f2;
+        margin: 1rem 0;
+      }
+      #form-buttons {
+        display: flex;
+        gap: 8px;
+      }
       #add-word,
-      #save-words {
-        background: #1192ff;
+      #save-words,
+      #close-panel {
         color: white;
         border: none;
         border-radius: 6px;
         padding: 7px 16px;
         cursor: pointer;
       }
-      #add-word:hover,
-      #save-words:hover {
+      #add-word {
+        background: #1192ff;
+      }
+      #add-word:hover {
         background: #004985;
       }
+      #save-words {
+        flex: 1;
+        background: #0a8a3a;
+      }
+      #save-words:hover {
+        background: #06632a;
+      }
+      #close-panel {
+        max-width: 140px;
+        background: #808080;
+      }
+      #close-panel:hover {
+        background: #5a5a5a;
+      }
       #status {
-        margin-left: 8px;
         color: green;
       }
       #status.error {
@@ -94,10 +118,12 @@
     <ul id="word-list"></ul>
     <input id="new-word" type="text" placeholder="e.g. Java, .net, Rust" />
     <button id="add-word">Add</button>
-    <p>
+    <hr />
+    <div id="form-buttons">
       <button id="save-words">Save</button>
-      <span id="status"></span>
-    </p>
+      <button id="close-panel">Close</button>
+    </div>
+    <p><span id="status"></span></p>
     <script type="module" src="/src/options.ts"></script>
   </body>
 </html>

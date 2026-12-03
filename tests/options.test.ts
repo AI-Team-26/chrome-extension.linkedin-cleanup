@@ -8,6 +8,7 @@ const PAGE_HTML = `
   <input id="new-word" type="text" />
   <button id="add-word">Add</button>
   <button id="save-words">Save</button>
+  <button id="close-panel">Close</button>
   <span id="status"></span>
 `
 
@@ -123,6 +124,13 @@ describe("options page", () => {
     await Promise.resolve()
     const stored = await chrome.storage.sync.get({ hiddenSections: hiddenSectionDefaults })
     expect(stored.hiddenSections).toEqual({ ...hiddenSectionDefaults, profileAndResume: false })
+  })
+
+  it("closes the side panel when Close is clicked", async () => {
+    await setUpPage()
+    const close = vi.spyOn(window, "close").mockImplementation(() => {})
+    document.querySelector<HTMLButtonElement>("#close-panel")!.click()
+    expect(close).toHaveBeenCalled()
   })
 
   it("clears the Saved status when a section setting changes", async () => {
