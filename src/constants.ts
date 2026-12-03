@@ -27,7 +27,7 @@ export const ABOUT_THE_JOB_PARENT_LEVEL = 2 // The section starts this many pare
 // Each rule finds a section by its text: take the innermost element matching the
 // selector whose text starts with the rule text, then the section is that many
 // parents above it.
-export type SectionKey = "compareApplicants" | "profileAndResume" | "hiringInsights"
+export type SectionKey = "compareApplicants" | "profileAndResume" | "hiringInsights" | "recentHiringTrends"
 
 export type HideSectionRule = {
   key: SectionKey
@@ -42,6 +42,7 @@ export const hiddenSectionDefaults: Record<SectionKey, boolean> = {
   compareApplicants: true,
   profileAndResume: true,
   hiringInsights: true,
+  recentHiringTrends: true,
 }
 
 export const hideSectionRules: HideSectionRule[] = [
@@ -50,7 +51,7 @@ export const hideSectionRules: HideSectionRule[] = [
     label: "Compare to other applicants",
     text: "See how you compare to ",
     selector: "p",
-    parentLevel: 4,
+    parentLevel: 5,
   },
   {
     key: "profileAndResume",
@@ -65,5 +66,13 @@ export const hideSectionRules: HideSectionRule[] = [
     text: "Unlock hiring insights ",
     selector: "h2",
     parentLevel: 3,
+  },
+  {
+    key: "recentHiringTrends",
+    label: "Recent hiring trends",
+    // No trailing space: the company name may sit in a child element, without a space before it.
+    text: "See recent hiring trends",
+    selector: "p",
+    parentLevel: 5,
   },
 ]
