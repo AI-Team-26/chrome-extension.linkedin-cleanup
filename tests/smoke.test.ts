@@ -17,6 +17,8 @@ describe("manifest", () => {
     expect(manifest.permissions).toContain("sidePanel")
     expect(manifest.side_panel.default_path).toBe("options.html")
     expect(manifest.background.service_worker).toBe("background.js")
+    expect(manifest.action).toBeTypeOf("object")
     expect(manifest.action.default_popup).toBeUndefined()
+    expect(manifest.options_ui).toBeUndefined()
   })
 })
