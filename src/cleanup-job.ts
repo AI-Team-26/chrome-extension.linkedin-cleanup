@@ -1,8 +1,8 @@
 // Content script for LinkedIn job pages. It expands the job description
 // by clicking the "more" button inside the "About the job" section only,
 // highlights the "About the job" section and the user's chosen words inside it,
-// and hides the annoying sections (see hideSectionRules) behind a tiny red HIDDEN
-// text, unless the user turned that section off in the Options page.
+// and hides the annoying sections (see hideSectionRules) behind a tiny red text
+// naming the hidden section, unless the user turned that section off in the Options page.
 // With DEBUG on, sections that would be hidden get a red border instead.
 
 import {
@@ -79,9 +79,9 @@ export function highlightJobDescription(found: AboutTheJobSection): void {
   found.section.style.padding = jobDescriptionPadding
 }
 
-// Hide a section and put a tiny centered HIDDEN text in its place, or bring the
-// section back when the setting got turned off. Click the text to toggle it.
-function setHidden(el: HTMLElement, hidden: boolean): void {
+// Hide a section and put the section name in parentheses in its place, or bring
+// the section back when the setting got turned off. Click the text to toggle it.
+function setHidden(el: HTMLElement, hidden: boolean, label: string): void {
   if (DEBUG) {
     el.style.border = hidden ? colors.debugBorder : ""
     return
@@ -97,7 +97,7 @@ function setHidden(el: HTMLElement, hidden: boolean): void {
   }
   const marker = document.createElement("div")
   marker.dataset.hiddenMarker = "true"
-  marker.textContent = "HIDDEN"
+  marker.textContent = `(${label})`
   marker.style.color = colors.hiddenMarker
   marker.style.fontSize = hiddenMarkerFontSize
   marker.style.textAlign = "center"
@@ -126,7 +126,7 @@ export function hideSections(
       if (matches.some((other) => other !== el && el.contains(other))) continue
       let section: HTMLElement | null = el
       for (let level = 0; level < rule.parentLevel && section; level++) section = section.parentElement
-      if (section instanceof HTMLDivElement) setHidden(section, settings[rule.key] !== false)
+      if (section instanceof HTMLDivElement) setHidden(section, settings[rule.key] !== false, rule.label)
     }
   }
 }

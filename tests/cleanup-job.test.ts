@@ -163,19 +163,19 @@ describe("hideSections: compare applicants section", () => {
     return section.previousElementSibling as HTMLElement
   }
 
-  it("hides the section above the P and puts a HIDDEN text in its place", () => {
+  it("hides the section above the P and puts its name in parentheses in its place", () => {
     pageWithSection(sectionWithText(TEXT, "section", "<button>Try Premium</button>"))
     hideSections()
     const section = document.getElementById("section")!
     expect(section.style.display).toBe("none")
     const marker = markerOf(section)
-    expect(marker.textContent).toBe("HIDDEN")
+    expect(marker.textContent).toBe("(Compare to other applicants)")
     expect(marker.style.color).toBe(colors.hiddenMarker)
     expect(marker.style.fontSize).toBe(hiddenMarkerFontSize)
     expect(marker.style.textAlign).toBe("center")
   })
 
-  it("clicks the HIDDEN text to show the section again, and again to hide it", () => {
+  it("clicks the marker text to show the section again, and again to hide it", () => {
     pageWithSection(sectionWithText(TEXT))
     hideSections()
     const section = document.getElementById("section")!
@@ -186,7 +186,7 @@ describe("hideSections: compare applicants section", () => {
     expect(section.style.display).toBe("none")
   })
 
-  it("adds only one HIDDEN text when called again", () => {
+  it("adds only one marker when called again", () => {
     pageWithSection(sectionWithText(TEXT))
     hideSections()
     hideSections()
@@ -287,16 +287,16 @@ describe("hideSections: unlock hiring insights section", () => {
     return section.previousElementSibling as HTMLElement
   }
 
-  it("hides the section above the H2 and puts a HIDDEN text in its place", () => {
+  it("hides the section above the H2 and puts its name in parentheses in its place", () => {
     document.body.innerHTML = `<div id="page">${sectionWithTitle(TEXT, "section", "<button>Try Premium</button>")}</div>`
     hideSections()
     const section = document.getElementById("section")!
     expect(section.style.display).toBe("none")
-    expect(markerOf(section).textContent).toBe("HIDDEN")
+    expect(markerOf(section).textContent).toBe("(Unlock hiring insights)")
     expect(document.getElementById("page")!.style.display).toBe("")
   })
 
-  it("clicks the HIDDEN text to show the section again, and again to hide it", () => {
+  it("clicks the marker text to show the section again, and again to hide it", () => {
     document.body.innerHTML = sectionWithTitle(TEXT)
     hideSections()
     const section = document.getElementById("section")!
@@ -307,7 +307,7 @@ describe("hideSections: unlock hiring insights section", () => {
     expect(section.style.display).toBe("none")
   })
 
-  it("adds only one HIDDEN text when called again", () => {
+  it("adds only one marker when called again", () => {
     document.body.innerHTML = `<div id="page">${sectionWithTitle(TEXT)}</div>`
     hideSections()
     hideSections()
@@ -359,7 +359,7 @@ describe("hideSections: sections turned off in the options", () => {
     document.body.innerHTML = `<div id="page"><div id="section">${inner}</div></div>`
   }
 
-  it("leaves the section visible and puts no HIDDEN text when its setting is false", () => {
+  it("leaves the section visible and puts no marker when its setting is false", () => {
     profilePage()
     hideSections(document, { ...hiddenSectionDefaults, profileAndResume: false })
     expect(document.getElementById("section")!.style.display).toBe("")
@@ -387,7 +387,7 @@ describe("hideSections: sections turned off in the options", () => {
     hideSections(document, { ...hiddenSectionDefaults, profileAndResume: false })
     hideSections()
     expect(document.getElementById("section")!.style.display).toBe("none")
-    expect(document.querySelector("div[data-hidden-marker]")!.textContent).toBe("HIDDEN")
+    expect(document.querySelector("div[data-hidden-marker]")!.textContent).toBe("(Your profile and resume)")
   })
 
   it("with DEBUG on, marks the section only while its setting is true", () => {

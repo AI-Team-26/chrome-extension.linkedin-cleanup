@@ -8,9 +8,6 @@
 - Feature 16 | Current tests are practically useless without the real page.
   Define a procedure to download the real HTML page, and use that for tests.
 
-- Feature 17 | Instead of "HIDE" the text should be "({removed section>})".
-  It will indicate what was hidden.
-
 - Feature 20 | The Highlight ow words should actually have 2 lists: Good and Bad, words in Good should be rendered green and words in the Bad list , in red color.
 - Feature 21 | Add the section with P starting by "See recent hiring trends for" to the sections to hide. Parendt DIV level is 5.
 - Feature 12 [OBSOLETE] | Move "People you can reach out to" box below the "About the job" box
@@ -20,6 +17,8 @@
   Separate file? Shown in the Options ?
 
 ## Done
+
+- [feat/17_hidden_section_name] The marker that replaces a hidden section now names it, like "(Compare to other applicants)".
 
 - [fix/19_side_panel_settings] Settings moved from the small embedded Options dialog to a side panel, opened by the extension icon.
 - [feat/18_remove_helpful_info_rule] Removed the "Is this information helpful?" hide rule; another section already covers it.
