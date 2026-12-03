@@ -51,7 +51,7 @@ export const hideSectionRules: HideSectionRule[] = [
     label: "Compare to other applicants",
     text: "See how you compare to ",
     selector: "p",
-    parentLevel: 4,
+    parentLevel: 5,
   },
   {
     key: "profileAndResume",
