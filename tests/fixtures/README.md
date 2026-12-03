@@ -9,21 +9,14 @@ the tests run everywhere.
 
 LinkedIn needs a logged-in browser, so the save is manual; the cleaning is one command.
 
-1. Disable this extension in `chrome://extensions` so the saved HTML is the
-   original LinkedIn page, without highlights or hidden-section markers.
+1. Use a browser (or profile) where this extension is not installed, or disable
+   it in `chrome://extensions`, so the saved HTML is the original LinkedIn page,
+   without highlights or hidden-section markers.
 2. Log in to LinkedIn and open a job page. Pick a job that shows the annoying
    sections, like "See how you compare to ... applicants".
 3. Scroll through the whole page once so every section has loaded.
-4. Open DevTools (F12), pick the Console tab, paste this snippet and press Enter:
-
-   ```js
-   const blob = new Blob(["<!doctype html>\n" + document.documentElement.outerHTML], { type: "text/html" })
-   const link = document.createElement("a")
-   link.href = URL.createObjectURL(blob)
-   link.download = "job-page.html"
-   link.click()
-   ```
-
+4. Right-click the page → **Save as...**, pick "Webpage, HTML only" and save it
+   with the name `job-page.html`.
 5. From the repository root, run:
 
    ```bash
