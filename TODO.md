@@ -9,6 +9,7 @@
   Define a procedure to download the real HTML page, and use that for tests.
 
 - Feature 20 | The Highlight ow words should actually have 2 lists: Good and Bad, words in Good should be rendered green and words in the Bad list , in red color.
+- Feature 22 - Add the option "Expand job description" (default true) to the options. First one in the options page.
 - Feature 12 [OBSOLETE] | Move "People you can reach out to" box below the "About the job" box
 - Feature 14 [OBSOLETE] | Add a logger for the failures, like the section searches that don't find anything.
   If "Your profile and resume" is not found for example we should report this in the log. ONLY ONCE, with the date.
