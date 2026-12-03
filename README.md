@@ -10,7 +10,7 @@ Tool for edit the SVG: https://svg.design/editor
 
 - Expand the job description section on every job that is clicked
 - Highlight the job description
-- Hide the "See how you compare to ... applicants" section behind a tiny red HIDDEN text; click it to show the section again
+- Hide the "See how you compare to ... applicants" section behind a tiny red text naming the section, like "(Compare to other applicants)"; click it to show the section again
 - Hide the "Unlock hiring insights ..." section the same way
 - Choose which sections get hidden (the "Your profile and resume" section too). Click the extension icon to open the settings in a side panel.
 
