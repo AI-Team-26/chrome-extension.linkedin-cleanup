@@ -1,9 +1,9 @@
 // Turns a saved LinkedIn job page into a small anonymized test fixture.
 // Usage: pnpm fixture <saved-page.html> [output.html] [--replace "old=new"]...
 //
-// Removes scripts, styles, images and charts (they carry account data and are megabytes in size), strips every attribute except a few structural ones so no URL,
-// account ID or tracking token survives, and drops HTML comments (the browser save puts the full page URL in one). --replace swaps personal text, like your job
-// search keywords, for generic text. Review the output before committing it.
+// Removes scripts, styles, images and charts (they carry account data and are megabytes in size), strips every attribute except a few structural ones so no
+// URL, account ID or tracking token survives, and drops HTML comments (the browser save puts the full page URL in one). --replace swaps personal text, like your
+// job search keywords, for generic text. Review the output before committing it.
 import fs from "node:fs"
 import { Window } from "happy-dom"
 
