@@ -10,8 +10,9 @@ export function initOptions(): void {
   const addButton = document.querySelector<HTMLButtonElement>("#add-word")
   const sectionList = document.querySelector<HTMLDivElement>("#section-list")
   const saveButton = document.querySelector<HTMLButtonElement>("#save-words")
+  const closeButton = document.querySelector<HTMLButtonElement>("#close-panel")
   const status = document.querySelector<HTMLSpanElement>("#status")
-  if (!list || !input || !addButton || !sectionList || !saveButton || !status) return
+  if (!list || !input || !addButton || !sectionList || !saveButton || !closeButton || !status) return
 
   let words: string[] = []
   let sections: Record<SectionKey, boolean> = { ...hiddenSectionDefaults }
@@ -86,6 +87,8 @@ export function initOptions(): void {
         status.textContent = "Save failed"
       })
   })
+
+  closeButton.addEventListener("click", () => window.close())
 }
 
 initOptions()
