@@ -47,6 +47,10 @@ pnpm lint             # Lint with ESLint
 pnpm format           # Format with Prettier
 ```
 
+The tests also run against a real LinkedIn job page, anonymized and committed as
+`tests/fixtures/job-page.html`. To refresh it, see
+[tests/fixtures/README.md](tests/fixtures/README.md).
+
 **Project layout:**
 
 | Path                  | Description            |

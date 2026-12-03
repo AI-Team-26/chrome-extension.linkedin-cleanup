@@ -1,0 +1,95 @@
+// Runs the cleanup functions against a real LinkedIn job page, saved and
+// anonymized into tests/fixtures/job-page.html by `pnpm fixture`.
+// See tests/fixtures/README.md for how the fixture is made.
+import { readFileSync } from "fs"
+import { dirname, resolve } from "path"
+import { fileURLToPath } from "url"
+import { beforeEach, describe, expect, it } from "vitest"
+import { ABOUT_THE_JOB, colors, hideSectionRules, hiddenSectionDefaults } from "../src/constants"
+import { expandJobDescription, findAboutTheJob, highlightJobDescription, hideSections } from "../src/cleanup-job"
+
+const fixturePath = resolve(dirname(fileURLToPath(import.meta.url)), "fixtures/job-page.html")
+const pageBody = new DOMParser().parseFromString(readFileSync(fixturePath, "utf8"), "text/html").body.innerHTML
+
+// A rule counts as present when some element's text starts with its trigger text,
+// the same condition hideSections uses.
+function presentRules(): typeof hideSectionRules {
+  return hideSectionRules.filter((rule) =>
+    Array.from(document.querySelectorAll(rule.selector)).some((el) => el.textContent?.trim().startsWith(rule.text)),
+  )
+}
+
+function markers(): string[] {
+  return Array.from(document.querySelectorAll<HTMLElement>("div[data-hidden-marker]")).map((el) => el.textContent ?? "")
+}
+
+describe("real job page", () => {
+  beforeEach(() => {
+    document.body.innerHTML = pageBody
+  })
+
+  it("finds the About the job section", () => {
+    const found = findAboutTheJob(document)
+    expect(found).not.toBeNull()
+    expect(found!.heading.textContent?.trim()).toBe(ABOUT_THE_JOB)
+    expect(found!.section).toBeInstanceOf(HTMLDivElement)
+  })
+
+  it("highlights the About the job section", () => {
+    const found = findAboutTheJob(document)!
+    highlightJobDescription(found)
+    expect(found.heading.style.color).toBe(colors.highlight)
+    expect(found.section.style.border).toBe(colors.jobDescriptionBorder)
+  })
+
+  it("clicks each more button in the section at most once", () => {
+    const found = findAboutTheJob(document)!
+    const clicks = new Map<HTMLElement, number>()
+    for (const button of found.section.querySelectorAll("button")) {
+      clicks.set(button, 0)
+      button.addEventListener("click", () => clicks.set(button, clicks.get(button)! + 1))
+    }
+    expandJobDescription(found)
+    expandJobDescription(found)
+    for (const count of clicks.values()) expect(count).toBeLessThanOrEqual(1)
+  })
+
+  it("hides every annoying section present on the page and names it in a marker", () => {
+    const present = presentRules()
+    const about = findAboutTheJob(document)!.section
+    hideSections()
+    for (const rule of present) expect(markers()).toContain(`(${rule.label})`)
+    const hidden = Array.from(document.querySelectorAll<HTMLElement>("div[data-hidden]"))
+    for (const el of hidden) {
+      expect(el.style.display).toBe("none")
+      // A level too big hides a container that holds other sections or the job description.
+      expect(el.contains(about)).toBe(false)
+      for (const other of hidden) if (other !== el) expect(el.contains(other)).toBe(false)
+    }
+  })
+
+  it("leaves none of the annoying text visible", () => {
+    hideSections()
+    const visible = document.body.cloneNode(true) as HTMLElement
+    for (const el of visible.querySelectorAll("[data-hidden], [data-hidden-marker]")) el.remove()
+    for (const rule of hideSectionRules) {
+      for (const el of visible.querySelectorAll("*")) {
+        expect(el.textContent?.trim().startsWith(rule.text), `${rule.key}: text still visible`).toBe(false)
+      }
+    }
+  })
+
+  it("adds no extra markers when run again", () => {
+    hideSections()
+    const count = markers().length
+    hideSections()
+    expect(markers()).toHaveLength(count)
+  })
+
+  it("hides nothing when every setting is off", () => {
+    const allOff = Object.fromEntries(Object.keys(hiddenSectionDefaults).map((key) => [key, false]))
+    hideSections(document, allOff)
+    expect(markers()).toHaveLength(0)
+    expect(document.querySelector("div[data-hidden]")).toBeNull()
+  })
+})
