@@ -5,9 +5,6 @@
 - Feature 15 | Position the job description section on the top
   It has to be moved as first in the parent container (DIV), so it is rendered on top.
 
-- Feature 16 | Current tests are practically useless without the real page.
-  Define a procedure to download the real HTML page, and use that for tests.
-
 - Feature 20 | The Highlight ow words should actually have 2 lists: Good and Bad, words in Good should be rendered green and words in the Bad list , in red color.
 - Feature 22 - Add the option "Expand job description" (default true) to the options. First one in the options page.
 - Feature 12 [OBSOLETE] | Move "People you can reach out to" box below the "About the job" box
@@ -18,6 +15,7 @@
 
 ## Done
 
+- [feat/16_real_page_tests] Tests run against a real LinkedIn job page, anonymized by `pnpm fixture` and committed.
 - [feat/23_green_save_button] The Save button on the options page is green and full width.
 - [feat/21_hide_recent_hiring_trends] Hide the "See recent hiring trends for ..." section, with its own Options checkbox.
 - [feat/17_hidden_section_name] The marker that replaces a hidden section now names it, like "(Compare to other applicants)".
