@@ -12,8 +12,10 @@ LinkedIn needs a logged-in browser, so the save is manual; the cleaning is one c
 1. Use a browser (or profile) where this extension is not installed, or disable
    it in `chrome://extensions`, so the saved HTML is the original LinkedIn page,
    without highlights or hidden-section markers.
-2. Log in to LinkedIn and open a job page. Pick a job that shows the annoying
-   sections, like "See how you compare to ... applicants".
+2. Log in to LinkedIn and open a job page. Prefer a job that shows all four
+   hidden sections: "See how you compare to ... applicants", "Your profile and
+   resume", "Unlock hiring insights" and "See recent hiring trends", so every
+   hide rule is tested against the real structure.
 3. Scroll through the whole page once so every section has loaded.
 4. Right-click the page → **Save as...**, pick "Webpage, HTML only" and save it
    with the name `job-page.html`.

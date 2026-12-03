@@ -52,6 +52,8 @@ describe("real job page", () => {
     expandJobDescription(found)
     expandJobDescription(found)
     for (const count of clicks.values()) expect(count).toBeLessThanOrEqual(1)
+    const total = Array.from(clicks.values()).reduce((sum, count) => sum + count, 0)
+    expect(total).toBe(1)
   })
 
   it("hides every annoying section present on the page and names it in a marker", () => {
