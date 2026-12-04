@@ -16,6 +16,22 @@ export const defaultHighlightWords = ["Java", ".net", "Rust", "Oracle", "C++"]
 // Set "DEBUG" = true to mark the sections instead of hiding them
 export const DEBUG = false
 
+// What the extension does with the "About the job" section. Every action is on
+// until the user turns it off in the Options page.
+export type JobDescriptionKey = "expand" | "moveToTop" | "highlightWords"
+
+export const jobDescriptionDefaults: Record<JobDescriptionKey, boolean> = {
+  expand: true,
+  moveToTop: true,
+  highlightWords: true,
+}
+
+export const jobDescriptionOptions: { key: JobDescriptionKey; label: string }[] = [
+  { key: "expand", label: "Expand job description" },
+  { key: "moveToTop", label: "Move job description to the top" },
+  { key: "highlightWords", label: "Highlight words in the job description" },
+]
+
 export const jobDescriptionRadius = "5px"
 export const jobDescriptionPadding = "5px"
 export const jobsPathPrefix = "/jobs/"

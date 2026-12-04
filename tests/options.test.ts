@@ -1,8 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { defaultHighlightWords, hideSectionRules, hiddenSectionDefaults } from "../src/constants"
+import {
+  defaultHighlightWords,
+  hideSectionRules,
+  hiddenSectionDefaults,
+  jobDescriptionDefaults,
+  jobDescriptionOptions,
+} from "../src/constants"
 import { initOptions } from "../src/options"
 
 const PAGE_HTML = `
+  <div id="job-description-list"></div>
   <div id="section-list"></div>
   <ul id="word-list"></ul>
   <input id="new-word" type="text" />
@@ -28,7 +35,11 @@ async function setUpPage(): Promise<void> {
 
 describe("options page", () => {
   beforeEach(async () => {
-    await chrome.storage.sync.set({ highlightWords: defaultHighlightWords, hiddenSections: hiddenSectionDefaults })
+    await chrome.storage.sync.set({
+      highlightWords: defaultHighlightWords,
+      hiddenSections: hiddenSectionDefaults,
+      jobDescription: jobDescriptionDefaults,
+    })
   })
 
   it("shows the stored word list", async () => {
@@ -124,6 +135,37 @@ describe("options page", () => {
     await Promise.resolve()
     const stored = await chrome.storage.sync.get({ hiddenSections: hiddenSectionDefaults })
     expect(stored.hiddenSections).toEqual({ ...hiddenSectionDefaults, profileAndResume: false })
+  })
+
+  it("shows one checked option for each job description action", async () => {
+    await setUpPage()
+    const checkboxes = Array.from(document.querySelectorAll<HTMLInputElement>("#job-description-list input"))
+    expect(checkboxes).toHaveLength(jobDescriptionOptions.length)
+    for (const checkbox of checkboxes) expect(checkbox.checked).toBe(true)
+    expect(document.querySelector("#job-description-list")!.textContent).toContain("Move job description to the top")
+  })
+
+  it("shows a stored job description setting as unchecked", async () => {
+    await chrome.storage.sync.set({ jobDescription: { ...jobDescriptionDefaults, moveToTop: false } })
+    await setUpPage()
+    const index = jobDescriptionOptions.findIndex((option) => option.key === "moveToTop")
+    const checkboxes = document.querySelectorAll<HTMLInputElement>("#job-description-list input")
+    expect(checkboxes[index].checked).toBe(false)
+  })
+
+  it("saves the job description settings and clears the Saved status on a change", async () => {
+    await setUpPage()
+    const checkbox = document.querySelectorAll<HTMLInputElement>("#job-description-list input")[0]
+    checkbox.checked = false
+    checkbox.dispatchEvent(new Event("change"))
+    document.querySelector<HTMLButtonElement>("#save-words")!.click()
+    await Promise.resolve()
+    const stored = await chrome.storage.sync.get({ jobDescription: jobDescriptionDefaults })
+    expect(stored.jobDescription).toEqual({ ...jobDescriptionDefaults, [jobDescriptionOptions[0].key]: false })
+    expect(document.querySelector("#status")!.textContent).toBe("Saved")
+    checkbox.checked = true
+    checkbox.dispatchEvent(new Event("change"))
+    expect(document.querySelector("#status")!.textContent).toBe("")
   })
 
   it("closes the side panel when Close is clicked", async () => {
