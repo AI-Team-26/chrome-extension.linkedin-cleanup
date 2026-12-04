@@ -81,7 +81,7 @@ export const hideSectionRules: HideSectionRule[] = [
     label: "Unlock hiring insights",
     text: "Unlock hiring insights ",
     selector: "h2",
-    parentLevel: 3,
+    parentLevel: 5,
   },
   {
     key: "recentHiringTrends",
