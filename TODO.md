@@ -2,11 +2,8 @@
 
 ## Backlog
 
-- Feature 15 | Position the job description section on the top
-  It has to be moved as first in the parent container (DIV), so it is rendered on top.
-
 - Feature 20 | The Highlight ow words should actually have 2 lists: Good and Bad, words in Good should be rendered green and words in the Bad list , in red color.
-- Feature 22 - Add the option "Expand job description" (default true) to the options. First one in the options page.
+- Feature 21 - Use the whole page. main content is only using a portion of the whole page. The goal is to have the job description are as large as possible.
 - Feature 12 [OBSOLETE] | Move "People you can reach out to" box below the "About the job" box
 - Feature 14 [OBSOLETE] | Add a logger for the failures, like the section searches that don't find anything.
   If "Your profile and resume" is not found for example we should report this in the log. ONLY ONCE, with the date.
@@ -14,6 +11,8 @@
   Separate file? Shown in the Options ?
 
 ## Done
+
+- [feat/15_job_description_options] "Job description" options section: expand, move to top, highlight words toggles; the section moves above the other sections.
 
 - [feat/16_real_page_tests] Tests run against a real LinkedIn job page, anonymized by `pnpm fixture` and committed.
 - [feat/23_green_save_button] The Save button on the options page is green and full width.

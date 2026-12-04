@@ -1,8 +1,9 @@
-// Content script for LinkedIn job pages. It expands the job description
-// by clicking the "more" button inside the "About the job" section only,
-// highlights the "About the job" section and the user's chosen words inside it,
-// and hides the annoying sections (see hideSectionRules) behind a tiny red text
-// naming the hidden section, unless the user turned that section off in the Options page.
+// Content script for LinkedIn job pages. For the "About the job" section it
+// expands the description (clicks the "more" button inside the section only),
+// moves the section to the top and highlights the user's chosen words inside it;
+// each action can be turned off in the Options page. It also hides the annoying
+// sections (see hideSectionRules) behind a tiny red text naming the hidden
+// section, unless the user turned that section off in the Options page.
 // With DEBUG on, sections that would be hidden get a red border instead.
 
 import {
@@ -17,6 +18,8 @@ import {
   hideSectionRules,
   defaultHighlightWords,
   hiddenSectionDefaults,
+  jobDescriptionDefaults,
+  type JobDescriptionKey,
   type SectionKey,
 } from "./constants"
 import { highlightWords, unhighlightWords } from "./highlight-words"
@@ -24,22 +27,23 @@ import { highlightWords, unhighlightWords } from "./highlight-words"
 // Saved settings, replaced by the stored values once storage is read.
 let highlightWordList = defaultHighlightWords
 let hiddenSections: Record<SectionKey, boolean> = { ...hiddenSectionDefaults }
+// Null until the stored settings are read: expanding and moving cannot be
+// undone, so no cleanup runs before the real settings are known.
+let jobDescription: Record<JobDescriptionKey, boolean> | null = null
 
 export type AboutTheJobSection = { heading: HTMLElement; section: HTMLDivElement }
 
 function cleanUpJobPage(): void {
-  if (!location.pathname.startsWith(jobsPathPrefix)) return
+  if (!jobDescription || !location.pathname.startsWith(jobsPathPrefix)) return
   const found = findAboutTheJob(document)
   if (found) {
-    expandJobDescription(found)
+    if (jobDescription.expand) expandJobDescription(found)
+    if (jobDescription.moveToTop) moveJobDescriptionToTop(found)
     highlightJobDescription(found)
-    highlightWords(found.section, highlightWordList)
+    if (jobDescription.highlightWords) highlightWords(found.section, highlightWordList)
   }
   hideSections()
 }
-
-// Extension first run
-cleanUpJobPage()
 
 // LinkedIn swaps content without page reloads, so watch for new nodes and text changes.
 new MutationObserver(cleanUpJobPage).observe(document.body, { childList: true, subtree: true, characterData: true })
@@ -68,6 +72,22 @@ export function expandJobDescription(found: AboutTheJobSection): void {
       button.click()
     }
   }
+}
+
+// Move the section to first place in the container that holds all the job
+// page sections, so the description renders on top. The section sits inside
+// wrappers that hold nothing else; the outermost of them is moved, so the
+// section keeps its spacing. Turning the setting off later leaves the section
+// where it is until the page reloads.
+export function moveJobDescriptionToTop(found: AboutTheJobSection): void {
+  let node: HTMLElement = found.section
+  let parent = node.parentElement
+  while (parent && parent !== document.body && parent.children.length === 1) {
+    node = parent
+    parent = node.parentElement
+  }
+  // Moving a node that is already first would still trigger the observer.
+  if (parent && parent.firstElementChild !== node) parent.prepend(node)
 }
 
 // Highlight the "About the job" heading and the section around it.
@@ -131,7 +151,11 @@ export function hideSections(
   }
 }
 
-const settingsDefaults = { highlightWords: defaultHighlightWords, hiddenSections: hiddenSectionDefaults }
+const settingsDefaults = {
+  highlightWords: defaultHighlightWords,
+  hiddenSections: hiddenSectionDefaults,
+  jobDescription: jobDescriptionDefaults,
+}
 
 // Read every setting and apply it to the page. Missing keys fall back to the defaults.
 function readSettings(): void {
@@ -140,6 +164,10 @@ function readSettings(): void {
     hiddenSections = {
       ...hiddenSectionDefaults,
       ...(stored.hiddenSections as Partial<Record<SectionKey, boolean>> | undefined),
+    }
+    jobDescription = {
+      ...jobDescriptionDefaults,
+      ...(stored.jobDescription as Partial<Record<JobDescriptionKey, boolean>> | undefined),
     }
     // Remove the old marks so a changed word list is applied fresh.
     const section = findAboutTheJob(document)?.section
@@ -152,5 +180,5 @@ readSettings()
 
 // Saved edits apply live without a page reload.
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "sync" && (changes.highlightWords || changes.hiddenSections)) readSettings()
+  if (area === "sync" && (changes.highlightWords || changes.hiddenSections || changes.jobDescription)) readSettings()
 })

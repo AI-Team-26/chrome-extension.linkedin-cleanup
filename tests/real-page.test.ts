@@ -6,7 +6,13 @@ import { dirname, resolve } from "path"
 import { fileURLToPath } from "url"
 import { beforeEach, describe, expect, it } from "vitest"
 import { ABOUT_THE_JOB, colors, hideSectionRules, hiddenSectionDefaults } from "../src/constants"
-import { expandJobDescription, findAboutTheJob, highlightJobDescription, hideSections } from "../src/cleanup-job"
+import {
+  expandJobDescription,
+  findAboutTheJob,
+  highlightJobDescription,
+  hideSections,
+  moveJobDescriptionToTop,
+} from "../src/cleanup-job"
 
 const fixturePath = resolve(dirname(fileURLToPath(import.meta.url)), "fixtures/job-page.html")
 const pageBody = new DOMParser().parseFromString(readFileSync(fixturePath, "utf8"), "text/html").body.innerHTML
@@ -54,6 +60,19 @@ describe("real job page", () => {
     for (const count of clicks.values()) expect(count).toBeLessThanOrEqual(1)
     const total = Array.from(clicks.values()).reduce((sum, count) => sum + count, 0)
     expect(total).toBe(1)
+  })
+
+  it("moves the About the job section above the other sections, keeping the job title card on top", () => {
+    const found = findAboutTheJob(document)!
+    moveJobDescriptionToTop(found)
+    const container = found.section.parentElement!.parentElement!.parentElement!
+    expect(container.children.length).toBeGreaterThan(1)
+    expect(container.firstElementChild!.contains(found.section)).toBe(true)
+    const text = container.textContent ?? ""
+    expect(text.indexOf(ABOUT_THE_JOB)).toBeLessThan(text.indexOf("Your profile and resume"))
+    // The job title card sits outside the sections container and stays before it.
+    expect(container.parentElement!.firstElementChild!.contains(found.section)).toBe(false)
+    expect(findAboutTheJob(document)!.section).toBe(found.section)
   })
 
   it("hides every annoying section present on the page and names it in a marker", () => {

@@ -19,7 +19,13 @@ import {
   jobDescriptionPadding,
   jobDescriptionRadius,
 } from "../src/constants"
-import { expandJobDescription, findAboutTheJob, highlightJobDescription, hideSections } from "../src/cleanup-job"
+import {
+  expandJobDescription,
+  findAboutTheJob,
+  highlightJobDescription,
+  hideSections,
+  moveJobDescriptionToTop,
+} from "../src/cleanup-job"
 
 function countClicks(button: HTMLElement): () => number {
   let clicks = 0
@@ -117,6 +123,42 @@ describe("highlightJobDescription", () => {
     highlightJobDescription(findAboutTheJob(document)!)
     expect(document.querySelector("h2")!.style.color).toBe(colors.highlight)
     expect(document.getElementById("section")!.style.border).toBe(colors.jobDescriptionBorder)
+  })
+})
+
+describe("moveJobDescriptionToTop", () => {
+  beforeEach(() => {
+    document.body.innerHTML = ""
+  })
+
+  const ABOUT = '<div id="section"><div><h2>About the job</h2></div><p>Text</p></div>'
+
+  it("moves the outermost only-child wrapper to first place among the other sections", () => {
+    document.body.innerHTML = `<div id="page"><div id="other">Other section</div><div id="wrapper">${ABOUT}</div></div>`
+    moveJobDescriptionToTop(findAboutTheJob(document)!)
+    const page = document.getElementById("page")!
+    expect(page.firstElementChild!.id).toBe("wrapper")
+    expect(document.getElementById("section")!.parentElement!.id).toBe("wrapper")
+  })
+
+  it("moves the section itself when its parent holds several sections", () => {
+    document.body.innerHTML = `<div id="page"><div id="other">Other section</div>${ABOUT}</div>`
+    moveJobDescriptionToTop(findAboutTheJob(document)!)
+    expect(document.getElementById("page")!.firstElementChild!.id).toBe("section")
+  })
+
+  it("does not touch the DOM when the wrapper is already first", () => {
+    document.body.innerHTML = `<div id="page"><div id="wrapper">${ABOUT}</div><div id="other">Other</div></div>`
+    const page = document.getElementById("page")!
+    const prepend = vi.spyOn(page, "prepend")
+    moveJobDescriptionToTop(findAboutTheJob(document)!)
+    expect(prepend).not.toHaveBeenCalled()
+  })
+
+  it("leaves a section that is the only child of body alone", () => {
+    document.body.innerHTML = ABOUT
+    moveJobDescriptionToTop(findAboutTheJob(document)!)
+    expect(document.body.firstElementChild!.id).toBe("section")
   })
 })
 

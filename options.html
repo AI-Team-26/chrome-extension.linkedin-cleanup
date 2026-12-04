@@ -51,13 +51,15 @@
         outline: 2px solid #1192ff;
         border-color: #1192ff;
       }
-      #section-list {
+      #section-list,
+      #job-description-list {
         display: flex;
         flex-direction: column;
         gap: 6px;
         margin-bottom: 1rem;
       }
-      #section-list label {
+      #section-list label,
+      #job-description-list label {
         display: flex;
         align-items: center;
         gap: 6px;
@@ -110,14 +112,15 @@
     </style>
   </head>
   <body>
-    <h1>Sections to hide</h1>
-    <p>Unchecked sections stay visible on the job page.</p>
-    <div id="section-list"></div>
-    <h1>Highlight words</h1>
+    <h1>Job description</h1>
+    <div id="job-description-list"></div>
     <p>These words get highlighted inside the "About the job" section.</p>
     <ul id="word-list"></ul>
     <input id="new-word" type="text" placeholder="e.g. Java, .net, Rust" />
     <button id="add-word">Add</button>
+    <h1>Sections to hide</h1>
+    <p>Unchecked sections stay visible on the job page.</p>
+    <div id="section-list"></div>
     <hr />
     <div id="form-buttons">
       <button id="save-words">Save</button>
