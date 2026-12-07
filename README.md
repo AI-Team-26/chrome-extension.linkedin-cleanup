@@ -61,9 +61,17 @@ The tests also run against a real LinkedIn job page, anonymized and committed as
 
 Build artifacts land in `dist/`, which you can load as an unpacked extension via `chrome://extensions`.
 
+## License
+
 [MIT](LICENSE)
 
 ## Publish on Chrome Extensions portal
+
+See [Chrome%20;web%20;store/extension_data.md].
+
+Title: (from package.json)  
+Summary: (rom package.json)
+
 
 To publish the extension those images are required:
 
@@ -84,7 +92,7 @@ JPEG or 24-bit PNG (no alpha)
 JPEG or 24-bit PNG (no alpha)  
 Optional.
 
-**Marquee promo tile**  
+**Marquee promo tile** (optional)  
 1400 x 560 Canvas  
 JPEG or 24-bit PNG (no alpha)  
-Optional.
+
