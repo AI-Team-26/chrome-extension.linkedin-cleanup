@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 import { defaultHighlightWords, hiddenSectionDefaults, jobDescriptionDefaults } from "../src/constants"
-import { getSettings, onSettingsChanged, type Settings } from "../src/settings"
+import { getSettings, type Settings } from "../src/settings"
 
 const read = (): Promise<Settings> => new Promise((resolve) => getSettings(resolve))
 
