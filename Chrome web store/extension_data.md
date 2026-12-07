@@ -27,4 +27,4 @@ Permissions.
 - sidePanel justification: Edit settings
 - Host permission justification: Edit the presentation of the job description in linkedin.com job page
 
-- Privacy policy URL: https://github.com/AI-Team-26/chrome-extension.linkedin-cleanup/PRIVACY.txt
+- Privacy policy URL: https://raw.githubusercontent.com/AI-Team-26/chrome-extension.linkedin-cleanup/refs/heads/main/PRIVACY.txt
