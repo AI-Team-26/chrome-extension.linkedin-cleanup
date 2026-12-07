@@ -4,7 +4,6 @@
 // pick the changes up live.
 
 import {
-  defaultHighlightWords,
   hideSectionRules,
   hiddenSectionDefaults,
   jobDescriptionDefaults,
@@ -12,6 +11,7 @@ import {
   type JobDescriptionKey,
   type SectionKey,
 } from "./constants"
+import { getSettings } from "./settings"
 
 export function initOptions(): void {
   const list = document.querySelector<HTMLUListElement>("#word-list")
@@ -98,23 +98,14 @@ export function initOptions(): void {
     )
   }
 
-  chrome.storage.sync
-    .get({
-      highlightWords: defaultHighlightWords,
-      hiddenSections: hiddenSectionDefaults,
-      jobDescription: jobDescriptionDefaults,
-    })
-    .then((stored) => {
-      words = stored.highlightWords as string[]
-      sections = { ...hiddenSectionDefaults, ...(stored.hiddenSections as Partial<Record<SectionKey, boolean>>) }
-      jobDescription = {
-        ...jobDescriptionDefaults,
-        ...(stored.jobDescription as Partial<Record<JobDescriptionKey, boolean>>),
-      }
-      renderWords()
-      renderSections()
-      renderJobDescriptionOptions()
-    })
+  getSettings((stored) => {
+    words = stored.highlightWords
+    sections = stored.hiddenSections
+    jobDescription = stored.jobDescription
+    renderWords()
+    renderSections()
+    renderJobDescriptionOptions()
+  })
 
   addButton.addEventListener("click", () => {
     const word = input.value.trim()

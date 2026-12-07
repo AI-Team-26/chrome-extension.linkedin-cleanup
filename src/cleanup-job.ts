@@ -16,33 +16,28 @@ import {
   jobDescriptionPadding,
   jobDescriptionRadius,
   hideSectionRules,
-  defaultHighlightWords,
   hiddenSectionDefaults,
-  jobDescriptionDefaults,
-  type JobDescriptionKey,
   type SectionKey,
 } from "./constants"
 import { highlightWords, unhighlightWords } from "./highlight-words"
+import { onSettingsChanged, type Settings } from "./settings"
 
-// Saved settings, replaced by the stored values once storage is read.
-let highlightWordList = defaultHighlightWords
-let hiddenSections: Record<SectionKey, boolean> = { ...hiddenSectionDefaults }
 // Null until the stored settings are read: expanding and moving cannot be
 // undone, so no cleanup runs before the real settings are known.
-let jobDescription: Record<JobDescriptionKey, boolean> | null = null
+let settings: Settings | null = null
 
 export type AboutTheJobSection = { heading: HTMLElement; section: HTMLDivElement }
 
 function cleanUpJobPage(): void {
-  if (!jobDescription || !location.pathname.startsWith(jobsPathPrefix)) return
+  if (!settings || !location.pathname.startsWith(jobsPathPrefix)) return
   const found = findAboutTheJob(document)
   if (found) {
-    if (jobDescription.expand) expandJobDescription(found)
-    if (jobDescription.moveToTop) moveJobDescriptionToTop(found)
+    if (settings.jobDescription.expand) expandJobDescription(found)
+    if (settings.jobDescription.moveToTop) moveJobDescriptionToTop(found)
     highlightJobDescription(found)
-    if (jobDescription.highlightWords) highlightWords(found.section, highlightWordList)
+    if (settings.jobDescription.highlightWords) highlightWords(found.section, settings.highlightWords)
   }
-  hideSections()
+  hideSections(document, settings.hiddenSections)
 }
 
 // LinkedIn swaps content without page reloads, so watch for new nodes and text changes.
@@ -136,7 +131,7 @@ function setHidden(el: HTMLElement, hidden: boolean, label: string): void {
 // Only a div is touched, so a shallow match can never take out body or html.
 export function hideSections(
   root: ParentNode = document,
-  settings: Partial<Record<SectionKey, boolean>> = hiddenSections,
+  settings: Partial<Record<SectionKey, boolean>> = hiddenSectionDefaults,
 ): void {
   for (const rule of hideSectionRules) {
     const matches = Array.from(root.querySelectorAll<HTMLElement>(rule.selector)).filter((el) =>
@@ -151,34 +146,11 @@ export function hideSections(
   }
 }
 
-const settingsDefaults = {
-  highlightWords: defaultHighlightWords,
-  hiddenSections: hiddenSectionDefaults,
-  jobDescription: jobDescriptionDefaults,
-}
-
-// Read every setting and apply it to the page. Missing keys fall back to the defaults.
-function readSettings(): void {
-  chrome.storage.sync.get(settingsDefaults).then((stored) => {
-    highlightWordList = (stored.highlightWords as string[] | undefined) ?? defaultHighlightWords
-    hiddenSections = {
-      ...hiddenSectionDefaults,
-      ...(stored.hiddenSections as Partial<Record<SectionKey, boolean>> | undefined),
-    }
-    jobDescription = {
-      ...jobDescriptionDefaults,
-      ...(stored.jobDescription as Partial<Record<JobDescriptionKey, boolean>> | undefined),
-    }
-    // Remove the old marks so a changed word list is applied fresh.
-    const section = findAboutTheJob(document)?.section
-    if (section) unhighlightWords(section)
-    cleanUpJobPage()
-  })
-}
-
-readSettings()
-
-// Saved edits apply live without a page reload.
-chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "sync" && (changes.highlightWords || changes.hiddenSections || changes.jobDescription)) readSettings()
+// Apply the settings to the page, first read and live edits alike.
+onSettingsChanged((next) => {
+  settings = next
+  // Remove the old marks so a changed word list is applied fresh.
+  const section = findAboutTheJob(document)?.section
+  if (section) unhighlightWords(section)
+  cleanUpJobPage()
 })
