@@ -1,0 +1,25 @@
+LinkedIn Jobs cleanup | Privacy Policy
+Last updated: 2026-12-07
+
+LinkedIn Jobs cleanup is an unofficial browser extension that makes it simple to read
+the jobs description in the jobs page on linkedin.com.
+It is not affiliated with, endorsed by, or connected to LinkedIn in any way.
+
+What the extension reads:
+- Job description and secondary sections of the selected job position on LinkedIn job list pages.
+
+What the extension stores locally:
+- Your preferences (job-description highlighting, words to highligh, secondary secions collapse enabled/disabled).
+Nothing is synced; nothing leaves your browser.
+
+What the extension sends over the network:
+- Nothing
+
+What the extension does NOT do:
+- It does not collect browsing history, credentials, cookies, or profile data.
+- It does not transmit job descriptions or page content to any server.
+- It does not include analytics or tracking of any kind.
+- No data is sent to any server. The feature may return in a future version and would be introduced with its own disclosure.
+
+Contacts.
+Author: Alessandro Piccione

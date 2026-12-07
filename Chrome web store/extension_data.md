@@ -20,11 +20,11 @@ At the moment the extension only works for English language.
 
 ## Privacy
 
-- Single purpose: Make job description in linkedin.com website easier to read
+- Single purpose: Makes it simple to read the jobs description in the jobs page on linkedin.com.
 
 Permissions.  
 - storage justification: Save settings
 - sidePanel justification: Edit settings
 - Host permission justification: Edit the presentation of the job description in linkedin.com job page
 
-- Privacy policy URL: 
+- Privacy policy URL: https://github.com/AI-Team-26/chrome-extension.linkedin-cleanup//privacy.txt
