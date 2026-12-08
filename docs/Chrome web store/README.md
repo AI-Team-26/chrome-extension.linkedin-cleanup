@@ -1,5 +1,7 @@
 # Chrome extension info
 
+https://chrome.google.com/webstore/devconsole  
+
 
 To publish the extension those imainformation are required:
 
