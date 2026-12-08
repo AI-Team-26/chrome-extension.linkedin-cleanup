@@ -1,8 +1,11 @@
 # Chrome extension info
 
 
-- Title: (from manifest.json)
-- Summary: (from manifest.json)
+To publish the extension those imainformation are required:
+
+- Title: (from package.json)  
+- Summary: (rom package.json)
+
 - Description:
   ```
   This extension helps the user to read the job description in the jobs page of LinkedIn website.
@@ -17,6 +20,26 @@ At the moment the extension only works for English language.
 - Category: Functionality and UI
 - Language: Engloish (United Kingdom)
 
+- Images
+
+  **Store icon**  
+  128 x 128 pixels
+
+  **YouTube promo video** (optional)  
+
+  **Screenshots** (at least 1 is required) 
+  Up to a maximum of 5  
+  1,280 x 800 or 640 x 400  
+  JPEG or 24-bit PNG (no alpha)  
+
+  **Small promo tile**  
+  440 x 280 Canvas  
+  JPEG or 24-bit PNG (no alpha)  
+
+  **Marquee promo tile** (optional)  
+  1400 x 560 Canvas  
+  JPEG or 24-bit PNG (no alpha)  
+
 
 ## Privacy
 
@@ -27,4 +50,15 @@ Permissions.
 - sidePanel justification: Edit settings
 - Host permission justification: Edit the presentation of the job description in linkedin.com job page
 
-- Privacy policy URL: https://raw.githubusercontent.com/AI-Team-26/chrome-extension.linkedin-cleanup/refs/heads/main/PRIVACY.txt
+- Privacy policy URL (1): https://raw.githubusercontent.com/AI-Team-26/chrome-extension.linkedin-cleanup/refs/heads/main/PRIVACY.txt
+- Privacy policy URL (2): https://AI-Team-26.github.io/privacy.html
+
+
+### Privacy file setup
+
+GitHub Pages from a folder (no workflow needed)
+ - Put the _privacy.html_ in a _docs/_ folder.
+ - Repo → Settings → Pages → Source: "Deploy from a branch" → branch main, folder /docs.
+ - After a minute it's live at https://<owner>.github.io/<repo>/.
+ - Limit: Only public repository (for free tier) and only root / or /docs are allowed as source folders.
+
