@@ -9,6 +9,8 @@
   If "Your profile and resume" is not found for example we should report this in the log. ONLY ONCE, with the date.
   Actually is a sort of report...
   Separate file? Shown in the Options ?
+- Feature 25 - Checkboxes in Settings should be bluish, not redish
+- Feature 26 - Extension Description is too long and should have less and short bullet points
 
 ## Done
 
