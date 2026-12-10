@@ -35,7 +35,11 @@ function cleanUpJobPage(): void {
     if (settings.jobDescription.expand) expandJobDescription(found)
     if (settings.jobDescription.moveToTop) moveJobDescriptionToTop(found)
     highlightJobDescription(found)
-    if (settings.jobDescription.highlightWords) highlightWords(found.section, settings.highlightWords)
+    if (settings.jobDescription.highlightWords) {
+      // Bad first: a word present in both lists shows red.
+      highlightWords(found.section, settings.badWords, colors.badWord)
+      highlightWords(found.section, settings.goodWords, colors.goodWord)
+    }
   }
   hideSections(document, settings.hiddenSections)
 }

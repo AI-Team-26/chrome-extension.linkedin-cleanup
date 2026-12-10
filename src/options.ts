@@ -1,5 +1,5 @@
 // Options page: choose what happens to the job description (expand, move to
-// top, highlight words), edit the list of highlighted words, and choose which
+// top, highlight words), edit the Good and Bad word lists, and choose which
 // sections get hidden. Saving writes chrome.storage.sync, so open job pages
 // pick the changes up live.
 
@@ -14,18 +14,15 @@ import {
 import { getSettings } from "./settings"
 
 export function initOptions(): void {
-  const list = document.querySelector<HTMLUListElement>("#word-list")
-  const input = document.querySelector<HTMLInputElement>("#new-word")
-  const addButton = document.querySelector<HTMLButtonElement>("#add-word")
   const sectionList = document.querySelector<HTMLDivElement>("#section-list")
   const jobDescriptionList = document.querySelector<HTMLDivElement>("#job-description-list")
   const saveButton = document.querySelector<HTMLButtonElement>("#save-words")
   const closeButton = document.querySelector<HTMLButtonElement>("#close-panel")
   const status = document.querySelector<HTMLSpanElement>("#status")
-  if (!list || !input || !addButton || !sectionList || !jobDescriptionList || !saveButton || !closeButton || !status)
-    return
+  if (!sectionList || !jobDescriptionList || !saveButton || !closeButton || !status) return
 
-  let words: string[] = []
+  let goodWords: string[] = []
+  let badWords: string[] = []
   let sections: Record<SectionKey, boolean> = { ...hiddenSectionDefaults }
   let jobDescription: Record<JobDescriptionKey, boolean> = { ...jobDescriptionDefaults }
 
@@ -34,23 +31,63 @@ export function initOptions(): void {
     status.textContent = ""
   }
 
-  const renderWords = (): void => {
-    clearStatus()
-    list.innerHTML = ""
-    for (const word of words) {
-      const item = document.createElement("li")
-      item.textContent = word
-      const remove = document.createElement("button")
-      remove.textContent = "❌"
-      remove.setAttribute("aria-label", `Remove ${word}`)
-      remove.addEventListener("click", () => {
-        words = words.filter((other) => other !== word)
-        renderWords()
-      })
-      item.append(remove)
-      list.append(item)
+  // Binds one word box: its list, text field and Add button. Returns a render
+  // function called again once the stored settings arrive.
+  const bindWordList = (
+    listId: string,
+    inputId: string,
+    addButtonId: string,
+    get: () => string[],
+    set: (words: string[]) => void,
+  ): (() => void) => {
+    const list = document.querySelector<HTMLUListElement>(`#${listId}`)!
+    const input = document.querySelector<HTMLInputElement>(`#${inputId}`)!
+    const addButton = document.querySelector<HTMLButtonElement>(`#${addButtonId}`)!
+    if (!list || !input || !addButton) return () => {}
+
+    const render = (): void => {
+      clearStatus()
+      list.innerHTML = ""
+      for (const word of get()) {
+        const item = document.createElement("li")
+        item.textContent = word
+        const remove = document.createElement("button")
+        remove.textContent = "❌"
+        remove.setAttribute("aria-label", `Remove ${word}`)
+        remove.addEventListener("click", () => {
+          set(get().filter((other) => other !== word))
+          render()
+        })
+        item.append(remove)
+        list.append(item)
+      }
     }
+
+    addButton.addEventListener("click", () => {
+      const word = input.value.trim()
+      // Matching is case-insensitive, so the same word in another case is a duplicate.
+      if (!word || get().some((other) => other.toLowerCase() === word.toLowerCase())) return
+      set([...get(), word])
+      input.value = ""
+      render()
+    })
+    return render
   }
+
+  const renderGoodWords = bindWordList(
+    "good-words",
+    "new-good-word",
+    "add-good-word",
+    () => goodWords,
+    (words) => (goodWords = words),
+  )
+  const renderBadWords = bindWordList(
+    "bad-words",
+    "new-bad-word",
+    "add-bad-word",
+    () => badWords,
+    (words) => (badWords = words),
+  )
 
   const renderCheckboxes = (
     container: HTMLElement,
@@ -99,26 +136,20 @@ export function initOptions(): void {
   }
 
   getSettings((stored) => {
-    words = stored.highlightWords
+    goodWords = stored.goodWords
+    badWords = stored.badWords
     sections = stored.hiddenSections
     jobDescription = stored.jobDescription
-    renderWords()
+    renderGoodWords()
+    renderBadWords()
     renderSections()
     renderJobDescriptionOptions()
   })
 
-  addButton.addEventListener("click", () => {
-    const word = input.value.trim()
-    // Matching is case-insensitive, so the same word in another case is a duplicate.
-    if (!word || words.some((other) => other.toLowerCase() === word.toLowerCase())) return
-    words.push(word)
-    input.value = ""
-    renderWords()
-  })
-
   saveButton.addEventListener("click", () => {
     chrome.storage.sync
-      .set({ highlightWords: words, hiddenSections: sections, jobDescription })
+      // The old single-list key is dropped so its words cannot come back.
+      .set({ goodWords, badWords, hiddenSections: sections, jobDescription, highlightWords: null })
       .then(() => {
         status.classList.remove("error")
         status.textContent = "Saved"

@@ -4,14 +4,17 @@ export const colors = {
   jobDescriptionBackground: "#fffff0",
   jobDescriptionBorder: "2px solid #d13100",
   highlight: "#d13100",
+  goodWord: "#0a8a3a",
+  badWord: "#d13100",
   debugBorder: "2px solid red",
   hiddenMarker: "#d13100",
 }
 
 export const hiddenMarkerFontSize = "8pt"
 
-// Words highlighted in the job description until the user saves their own list.
-export const defaultHighlightWords = ["Java", ".net", "Rust", "Oracle", "C++"]
+// Words highlighted in the job description until the user saves their own lists.
+export const defaultGoodWords = ["Java", ".net", "Rust", "Oracle", "C++"]
+export const defaultBadWords: string[] = []
 
 // Set "DEBUG" = true to mark the sections instead of hiding them
 export const DEBUG = false
