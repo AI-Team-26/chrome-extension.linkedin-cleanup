@@ -25,7 +25,7 @@ function buildPage(): void {
 // by earlier tests still watch for changes, and they must already know these
 // settings when the new page appears.
 async function setUpPage(settings: Record<JobDescriptionKey, boolean> = jobDescriptionDefaults): Promise<void> {
-  await chrome.storage.sync.set({ jobDescription: settings, highlightWords: ["Kotlin"] })
+  await chrome.storage.sync.set({ jobDescription: settings, goodWords: ["Kotlin"] })
   buildPage()
   vi.resetModules()
   await import("../src/cleanup-job")
@@ -48,7 +48,7 @@ function countMoreClicks(): () => number {
 
 describe("job description settings", () => {
   it("by default moves the section to the top, expands it and highlights words", async () => {
-    await chrome.storage.sync.set({ jobDescription: jobDescriptionDefaults, highlightWords: ["Kotlin"] })
+    await chrome.storage.sync.set({ jobDescription: jobDescriptionDefaults, goodWords: ["Kotlin"] })
     buildPage()
     const clicks = countMoreClicks()
     vi.resetModules()

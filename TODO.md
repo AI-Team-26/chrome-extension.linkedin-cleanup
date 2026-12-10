@@ -2,7 +2,6 @@
 
 ## Backlog
 
-- Feature 20 | The Highlight ow words should actually have 2 lists: Good and Bad, words in Good should be rendered green and words in the Bad list , in red color.
 - Feature 21 - Use the whole page. main content is only using a portion of the whole page. The goal is to have the job description are as large as possible.
 - Feature 12 [OBSOLETE] | Move "People you can reach out to" box below the "About the job" box
 - Feature 14 [OBSOLETE] | Add a logger for the failures, like the section searches that don't find anything.
@@ -14,6 +13,7 @@
 
 ## Done
 
+- [feat/20_good_bad_word_lists] Two word lists: Good (green) and Bad (red).
 - [feat/24_settings-helper] One shared settings reader (`src/settings.ts`) for the content script and the Options page.
 
 - [feat/15_job_description_options] "Job description" options section: expand, move to top, highlight words toggles; the section moves above the other sections.

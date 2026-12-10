@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
-  defaultHighlightWords,
+  defaultBadWords,
+  defaultGoodWords,
   hideSectionRules,
   hiddenSectionDefaults,
   jobDescriptionDefaults,
@@ -11,9 +12,12 @@ import { initOptions } from "../src/options"
 const PAGE_HTML = `
   <div id="job-description-list"></div>
   <div id="section-list"></div>
-  <ul id="word-list"></ul>
-  <input id="new-word" type="text" />
-  <button id="add-word">Add</button>
+  <ul class="word-list" id="good-words"></ul>
+  <input id="new-good-word" type="text" />
+  <button class="add-word" id="add-good-word">Add</button>
+  <ul class="word-list" id="bad-words"></ul>
+  <input id="new-bad-word" type="text" />
+  <button class="add-word" id="add-bad-word">Add</button>
   <button id="save-words">Save</button>
   <button id="close-panel">Close</button>
   <span id="status"></span>
@@ -23,8 +27,8 @@ function listedSections(): HTMLInputElement[] {
   return Array.from(document.querySelectorAll<HTMLInputElement>("#section-list input[type=checkbox]"))
 }
 
-function listedWords(): string[] {
-  return Array.from(document.querySelectorAll("#word-list li")).map((li) => li.firstChild?.textContent ?? "")
+function listedWords(listId: string): string[] {
+  return Array.from(document.querySelectorAll(`#${listId} li`)).map((li) => li.firstChild?.textContent ?? "")
 }
 
 async function setUpPage(): Promise<void> {
@@ -36,54 +40,60 @@ async function setUpPage(): Promise<void> {
 describe("options page", () => {
   beforeEach(async () => {
     await chrome.storage.sync.set({
-      highlightWords: defaultHighlightWords,
+      goodWords: defaultGoodWords,
+      badWords: defaultBadWords,
       hiddenSections: hiddenSectionDefaults,
       jobDescription: jobDescriptionDefaults,
     })
   })
 
-  it("shows the stored word list", async () => {
-    await chrome.storage.sync.set({ highlightWords: ["Java", "Rust"] })
+  it("shows the stored word lists", async () => {
+    await chrome.storage.sync.set({ goodWords: ["Java"], badWords: ["Rust"] })
     await setUpPage()
-    expect(listedWords()).toEqual(["Java", "Rust"])
+    expect(listedWords("good-words")).toEqual(["Java"])
+    expect(listedWords("bad-words")).toEqual(["Rust"])
   })
 
-  it("adds a typed word and clears the input", async () => {
+  it("adds a typed word to its own list and clears the input", async () => {
     await setUpPage()
-    const input = document.querySelector<HTMLInputElement>("#new-word")!
+    const input = document.querySelector<HTMLInputElement>("#new-good-word")!
     input.value = " Kotlin "
-    document.querySelector<HTMLButtonElement>("#add-word")!.click()
-    expect(listedWords()).toEqual([...defaultHighlightWords, "Kotlin"])
+    document.querySelector<HTMLButtonElement>("#add-good-word")!.click()
+    expect(listedWords("good-words")).toEqual([...defaultGoodWords, "Kotlin"])
     expect(input.value).toBe("")
+    expect(listedWords("bad-words")).toEqual(defaultBadWords)
   })
 
   it("ignores blank words and duplicates in any case", async () => {
     await setUpPage()
-    const input = document.querySelector<HTMLInputElement>("#new-word")!
-    const add = document.querySelector<HTMLButtonElement>("#add-word")!
+    const input = document.querySelector<HTMLInputElement>("#new-good-word")!
+    const add = document.querySelector<HTMLButtonElement>("#add-good-word")!
     input.value = "   "
     add.click()
     input.value = "JAVA"
     add.click()
-    expect(listedWords()).toEqual(defaultHighlightWords)
+    expect(listedWords("good-words")).toEqual(defaultGoodWords)
   })
 
   it("removes a word with its Remove button", async () => {
-    await chrome.storage.sync.set({ highlightWords: ["Java", "Rust"] })
+    await chrome.storage.sync.set({ goodWords: ["Java", "Rust"], badWords: [] })
     await setUpPage()
-    document.querySelector<HTMLButtonElement>("#word-list li button")!.click()
-    expect(listedWords()).toEqual(["Rust"])
+    document.querySelector<HTMLButtonElement>("#good-words li button")!.click()
+    expect(listedWords("good-words")).toEqual(["Rust"])
   })
 
-  it("saves the list to chrome.storage.sync and shows Saved", async () => {
+  it("saves both lists to chrome.storage.sync, drops the old key, and shows Saved", async () => {
+    await chrome.storage.sync.set({ highlightWords: ["Old"] })
     await setUpPage()
-    const input = document.querySelector<HTMLInputElement>("#new-word")!
+    const input = document.querySelector<HTMLInputElement>("#new-good-word")!
     input.value = "Kotlin"
-    document.querySelector<HTMLButtonElement>("#add-word")!.click()
+    document.querySelector<HTMLButtonElement>("#add-good-word")!.click()
     document.querySelector<HTMLButtonElement>("#save-words")!.click()
     await Promise.resolve()
-    const stored = await chrome.storage.sync.get({ highlightWords: [] })
-    expect(stored.highlightWords).toEqual([...defaultHighlightWords, "Kotlin"])
+    const stored = await chrome.storage.sync.get({ goodWords: [], badWords: [], highlightWords: null })
+    expect(stored.goodWords).toEqual([...defaultGoodWords, "Kotlin"])
+    expect(stored.badWords).toEqual(defaultBadWords)
+    expect(stored.highlightWords).toBeNull()
     expect(document.querySelector("#status")!.textContent).toBe("Saved")
   })
 
@@ -92,7 +102,7 @@ describe("options page", () => {
     document.querySelector<HTMLButtonElement>("#save-words")!.click()
     await Promise.resolve()
     expect(document.querySelector("#status")!.textContent).toBe("Saved")
-    document.querySelector<HTMLButtonElement>("#word-list li button")!.click()
+    document.querySelector<HTMLButtonElement>("#good-words li button")!.click()
     expect(document.querySelector("#status")!.textContent).toBe("")
   })
 
