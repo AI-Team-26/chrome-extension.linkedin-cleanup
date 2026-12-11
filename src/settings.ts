@@ -20,13 +20,16 @@ export type Settings = {
 
 // Reads every setting, fills in the defaults and calls back once.
 export function getSettings(callback: (settings: Settings) => void): void {
-  // The word lists are requested without a default, so an absent key comes back
-  // as undefined and the legacy single-list key below still applies.
+  // Array form: Chrome returns only the keys that exist, so an absent word
+  // list comes back as undefined and the fallbacks below apply.
   void chrome.storage.sync
-    .get<Partial<Settings> & { highlightWords?: string[] }>({
-      hiddenSections: hiddenSectionDefaults,
-      jobDescription: jobDescriptionDefaults,
-    })
+    .get<Partial<Settings> & { highlightWords?: string[] }>([
+      "goodWords",
+      "badWords",
+      "highlightWords",
+      "hiddenSections",
+      "jobDescription",
+    ])
     .then((stored) => {
       callback({
         // Copies, so callers may edit their lists without touching the shared defaults.

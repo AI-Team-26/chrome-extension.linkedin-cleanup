@@ -35,6 +35,18 @@ describe("highlight words from chrome.storage", () => {
     await chrome.storage.sync.set({ goodWords: undefined, badWords: [] })
   })
 
+  it("shows red when a word is in both lists", async () => {
+    await chrome.storage.sync.set({ goodWords: ["Kotlin"], badWords: ["Kotlin"] })
+    vi.resetModules()
+    await import("../src/cleanup-job")
+    await Promise.resolve()
+    const span = document.querySelector<HTMLElement>("span[data-word-highlighted]")!
+    expect(span.textContent).toBe("Kotlin")
+    expect(span.style.color).toBe(colors.badWord)
+    // The fake storage persists across tests in this file.
+    await chrome.storage.sync.set({ goodWords: undefined, badWords: [] })
+  })
+
   it("applies edits live and removes marks of dropped words", async () => {
     await import("../src/cleanup-job")
     await chrome.storage.sync.set({ goodWords: ["Kotlin"] })
