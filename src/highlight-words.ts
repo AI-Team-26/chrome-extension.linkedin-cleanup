@@ -1,15 +1,14 @@
-// Highlights user-chosen words (like Java, .net, Rust) inside a given element.
-// Walks only text nodes and wraps each whole-word match in a colored span.
+// Highlights user-chosen words (like Java, .net, Rust) inside a given element,
+// in the given color. It walks only text nodes and wraps each whole-word match in
+// a colored span.
 // Buttons, links and spans already marked are skipped, so the page observer
 // does not react to its own changes.
-
-import { colors } from "./constants"
 
 function escapeRegExp(word: string): string {
   return word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 }
 
-export function highlightWords(root: ParentNode, words: string[]): void {
+export function highlightWords(root: ParentNode, words: string[], color: string): void {
   const pattern = words
     .map((word) => word.trim())
     .filter(Boolean)
@@ -39,7 +38,7 @@ export function highlightWords(root: ParentNode, words: string[]): void {
       fragment.append(text.slice(last, match.index))
       const span = document.createElement("span")
       span.dataset.wordHighlighted = "true"
-      span.style.color = colors.highlight
+      span.style.color = color
       span.textContent = match[0]
       fragment.append(span)
       last = match.index + match[0].length

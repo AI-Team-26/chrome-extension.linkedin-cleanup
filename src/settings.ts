@@ -3,7 +3,8 @@
 // existed still gets a value for it.
 
 import {
-  defaultHighlightWords,
+  defaultBadWords,
+  defaultGoodWords,
   hiddenSectionDefaults,
   jobDescriptionDefaults,
   type JobDescriptionKey,
@@ -11,29 +12,35 @@ import {
 } from "./constants"
 
 export type Settings = {
-  highlightWords: string[]
+  goodWords: string[]
+  badWords: string[]
   hiddenSections: Record<SectionKey, boolean>
   jobDescription: Record<JobDescriptionKey, boolean>
 }
 
-const defaults: Settings = {
-  highlightWords: defaultHighlightWords,
-  hiddenSections: hiddenSectionDefaults,
-  jobDescription: jobDescriptionDefaults,
-}
-
 // Reads every setting, fills in the defaults and calls back once.
 export function getSettings(callback: (settings: Settings) => void): void {
-  // Partial: a stored object can miss a key, and old data can miss a whole group.
-  void chrome.storage.sync.get<Partial<Settings>>(defaults).then((stored) => {
-    callback({
-      // A copy, so callers may edit their list without touching the shared default.
-      highlightWords: [...(stored.highlightWords ?? defaultHighlightWords)],
-      // Merged one level deep: a stored object can miss a key added later.
-      hiddenSections: { ...hiddenSectionDefaults, ...stored.hiddenSections },
-      jobDescription: { ...jobDescriptionDefaults, ...stored.jobDescription },
+  // Array form: Chrome returns only the keys that exist, so an absent word
+  // list comes back as undefined and the fallbacks below apply.
+  void chrome.storage.sync
+    .get<Partial<Settings> & { highlightWords?: string[] }>([
+      "goodWords",
+      "badWords",
+      "highlightWords",
+      "hiddenSections",
+      "jobDescription",
+    ])
+    .then((stored) => {
+      callback({
+        // Copies, so callers may edit their lists without touching the shared defaults.
+        // A list saved before the Good/Bad split counts as Good.
+        goodWords: [...(stored.goodWords ?? stored.highlightWords ?? defaultGoodWords)],
+        badWords: [...(stored.badWords ?? defaultBadWords)],
+        // Merged one level deep: a stored object can miss a key added later.
+        hiddenSections: { ...hiddenSectionDefaults, ...stored.hiddenSections },
+        jobDescription: { ...jobDescriptionDefaults, ...stored.jobDescription },
+      })
     })
-  })
 }
 
 // Calls back right after the first read, then on every change in sync storage,

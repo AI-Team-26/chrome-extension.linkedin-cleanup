@@ -18,9 +18,30 @@ export function fireInstalled(): void {
 vi.stubGlobal("chrome", {
   storage: {
     sync: {
-      get(defaults: Record<string, unknown>) {
+      // Mirrors chrome.storage.sync.get: array/string forms return only the
+      // requested keys that exist; object form fills in the given defaults.
+      get(requested?: string | string[] | Record<string, unknown>) {
+        const has = (key: string): boolean => key in stored && stored[key] !== undefined
+        let result: Record<string, unknown>
+        if (requested == null) {
+          result = Object.fromEntries(
+            Object.keys(stored)
+              .filter(has)
+              .map((key) => [key, stored[key]]),
+          )
+        } else if (typeof requested === "string") {
+          result = has(requested) ? { [requested]: stored[requested] } : {}
+        } else if (Array.isArray(requested)) {
+          result = Object.fromEntries(requested.filter(has).map((key) => [key, stored[key]]))
+        } else {
+          result = Object.fromEntries(
+            Object.entries(requested).flatMap(([key, defaultValue]) =>
+              has(key) || defaultValue !== undefined ? [[key, has(key) ? stored[key] : defaultValue]] : [],
+            ),
+          )
+        }
         // Deep copy: editing the returned values must not change the stored data. chrome.storage also returns copies, never shared references.
-        return Promise.resolve(structuredClone({ ...defaults, ...stored }))
+        return Promise.resolve(structuredClone(result))
       },
       set(items: Record<string, unknown>) {
         const changes: Record<string, chrome.storage.StorageChange> = {}
