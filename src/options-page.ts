@@ -17,8 +17,8 @@ import { getSettings } from "./settings"
 export function initOptions(): void {
   const sectionList = document.querySelector<HTMLDivElement>("#section-list")
   const jobDescriptionList = document.querySelector<HTMLDivElement>("#job-description-list")
-  const saveButton = document.querySelector<HTMLButtonElement>("#save-words")
-  const closeButton = document.querySelector<HTMLButtonElement>("#close-panel")
+  const saveButton = document.querySelector<HTMLButtonElement>("#save")
+  const closeButton = document.querySelector<HTMLButtonElement>("#close")
   const status = document.querySelector<HTMLSpanElement>("#status")
   if (!sectionList || !jobDescriptionList || !saveButton || !closeButton || !status) return
 
