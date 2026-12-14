@@ -2,7 +2,6 @@
 
 ## Backlog
 
-- Feature 21 - Use the whole page. main content is only using a portion of the whole page. The goal is to have the job description are as large as possible.
 - Feature 12 [OBSOLETE] | Move "People you can reach out to" box below the "About the job" box
 - Feature 14 [OBSOLETE] | Add a logger for the failures, like the section searches that don't find anything.
   If "Your profile and resume" is not found for example we should report this in the log. ONLY ONCE, with the date.
@@ -15,6 +14,7 @@
 
 ## Done
 
+- [feat/21_use_whole_page] Job description uses the whole page width; the job list beside it is hidden.
 - [feat/25_bluish_checkboxes] Settings checkboxes use the page blue instead of the OS accent color.
 - [feat/20_good_bad_word_lists] Two word lists: Good (green) and Bad (red).
 - [feat/24_settings-helper] One shared settings reader (`src/settings.ts`) for the content script and the Options page.

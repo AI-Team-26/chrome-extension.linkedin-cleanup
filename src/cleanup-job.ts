@@ -1,9 +1,10 @@
 // Content script for LinkedIn job pages. For the "About the job" section it
 // expands the description (clicks the "more" button inside the section only),
-// moves the section to the top and highlights the user's chosen words inside it;
-// each action can be turned off in the Options page. It also hides the annoying
-// sections (see hideSectionRules) behind a tiny red text naming the hidden
-// section, unless the user turned that section off in the Options page.
+// moves the section to the top, lets the description use the whole page width
+// (hides the job list beside it) and highlights the user's chosen words inside
+// it; each action can be turned off in the Options page. It also hides the
+// annoying sections (see hideSectionRules) behind a tiny red text naming the
+// hidden section, unless the user turned that section off in the Options page.
 // With DEBUG on, sections that would be hidden get a red border instead.
 
 import {
@@ -17,6 +18,7 @@ import {
   jobDescriptionRadius,
   hideSectionRules,
   hiddenSectionDefaults,
+  lazyColumnSelector,
   type SectionKey,
 } from "./constants"
 import { highlightWords, unhighlightWords } from "./highlight-words"
@@ -34,6 +36,7 @@ function cleanUpJobPage(): void {
   if (found) {
     if (settings.jobDescription.expand) expandJobDescription(found)
     if (settings.jobDescription.moveToTop) moveJobDescriptionToTop(found)
+    useWholePage(settings.jobDescription.wholePage, found)
     highlightJobDescription(found)
     if (settings.jobDescription.highlightWords) {
       // Bad first: a word present in both lists shows red.
@@ -87,6 +90,44 @@ export function moveJobDescriptionToTop(found: AboutTheJobSection): void {
   }
   // Moving a node that is already first would still trigger the observer.
   if (parent && parent.firstElementChild !== node) parent.prepend(node)
+}
+
+// LinkedIn shows the job list beside the job description, so the description
+// fills only part of the width. This finds the list column and, when the setting
+// is on, hides it so the description column takes its place. When the setting is
+// off the list comes back. The observer runs again on every DOM change, so the
+// list is hidden again after a re-render.
+export function useWholePage(enabled: boolean, found: AboutTheJobSection): void {
+  const list = findJobListColumn(found.section)
+  if (!list) return
+  const row = list.parentElement
+  const detail = row && Array.from(row.children).find((child) => child !== list && child.contains(found.section))
+  setStyle(list, "display", enabled ? "none" : "")
+  if (row) setStyle(row, "grid-template-columns", enabled ? "minmax(0, 1fr)" : "")
+  if (detail instanceof HTMLElement) {
+    setStyle(detail, "grid-column", enabled ? "1 / -1" : "")
+    setStyle(detail, "flex", enabled ? "1 1 auto" : "")
+    setStyle(detail, "max-width", enabled ? "100%" : "")
+  }
+}
+
+// The job list column is the sibling of the description column that holds
+// another lazy column. A page that shows a single job has no such sibling, so
+// nothing is returned and the page is left alone.
+export function findJobListColumn(section: HTMLElement): HTMLElement | null {
+  for (let node: HTMLElement | null = section; node && node !== document.body; node = node.parentElement) {
+    const parent = node.parentElement
+    if (!parent) break
+    const list = Array.from(parent.children).find((child) => child !== node && child.querySelector(lazyColumnSelector))
+    if (list instanceof HTMLElement) return list
+  }
+  return null
+}
+
+// An empty value clears the inline style again.
+function setStyle(el: HTMLElement, name: string, value: string): void {
+  if (value) el.style.setProperty(name, value, "important")
+  else el.style.removeProperty(name)
 }
 
 // Highlight the "About the job" heading and the section around it.

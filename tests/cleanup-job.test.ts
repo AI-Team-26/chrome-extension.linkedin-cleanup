@@ -22,9 +22,11 @@ import {
 import {
   expandJobDescription,
   findAboutTheJob,
+  findJobListColumn,
   highlightJobDescription,
   hideSections,
   moveJobDescriptionToTop,
+  useWholePage,
 } from "../src/cleanup-job"
 
 function countClicks(button: HTMLElement): () => number {
@@ -477,5 +479,48 @@ describe("hideSections: sections turned off in the options", () => {
     expect(document.getElementById("section")!.style.border).toBe("")
     hideSections()
     expect(document.getElementById("section")!.style.border).toBe(colors.debugBorder)
+  })
+})
+
+describe("useWholePage", () => {
+  beforeEach(() => {
+    document.body.innerHTML = ""
+  })
+
+  // The job list and the job description sit side by side; each holds a lazy column.
+  function twoPanePage(): void {
+    document.body.innerHTML = `
+      <div id="row">
+        <div id="list"><div data-testid="lazy-column">Job list</div></div>
+        <div id="detail"><div data-testid="lazy-column"><div id="section"><div><h2>About the job</h2></div></div></div></div>
+      </div>`
+  }
+
+  it("hides the job list column and lets the description column grow", () => {
+    twoPanePage()
+    useWholePage(true, findAboutTheJob(document)!)
+    expect(document.getElementById("list")!.style.display).toBe("none")
+    expect(document.getElementById("row")!.style.getPropertyValue("grid-template-columns")).toBe("minmax(0, 1fr)")
+    expect(document.getElementById("detail")!.style.getPropertyValue("grid-column")).toBe("1 / -1")
+    expect(document.getElementById("detail")!.style.getPropertyValue("flex")).toBe("1 1 auto")
+    expect(document.getElementById("section")!.style.display).not.toBe("none")
+  })
+
+  it("brings the job list column back when the setting turns off", () => {
+    twoPanePage()
+    const found = findAboutTheJob(document)!
+    useWholePage(true, found)
+    useWholePage(false, found)
+    expect(document.getElementById("list")!.style.display).toBe("")
+    expect(document.getElementById("row")!.style.getPropertyValue("grid-template-columns")).toBe("")
+    expect(document.getElementById("detail")!.style.getPropertyValue("grid-column")).toBe("")
+  })
+
+  it("leaves the page alone when no job list column exists", () => {
+    document.body.innerHTML =
+      '<div id="row"><div id="detail" data-testid="lazy-column"><div id="section"><div><h2>About the job</h2></div></div></div></div>'
+    expect(findJobListColumn(findAboutTheJob(document)!.section)).toBeNull()
+    useWholePage(true, findAboutTheJob(document)!)
+    expect(document.getElementById("row")!.getAttribute("style")).toBeNull()
   })
 })

@@ -9,6 +9,7 @@ Tool for edit the SVG: https://svg.design/editor
 ## Features
 
 - Expand the job description section on every job that is clicked
+- Show the job description on the whole page width, hiding the job list beside it
 - Highlight the job description
 - Hide the "See how you compare to ... applicants" section behind a tiny red text naming the section, like "(Compare to other applicants)"; click it to show the section again
 - Hide the "Unlock hiring insights ..." section the same way

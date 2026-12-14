@@ -9,9 +9,11 @@ import { ABOUT_THE_JOB, colors, hideSectionRules, hiddenSectionDefaults } from "
 import {
   expandJobDescription,
   findAboutTheJob,
+  findJobListColumn,
   highlightJobDescription,
   hideSections,
   moveJobDescriptionToTop,
+  useWholePage,
 } from "../src/cleanup-job"
 
 const fixturePath = resolve(dirname(fileURLToPath(import.meta.url)), "fixtures/job-page.html")
@@ -112,5 +114,29 @@ describe("real job page", () => {
     hideSections(document, allOff)
     expect(markers()).toHaveLength(0)
     expect(document.querySelector("div[data-hidden]")).toBeNull()
+  })
+
+  it("hides the job list column so the description uses the whole page", () => {
+    const found = findAboutTheJob(document)!
+    const list = findJobListColumn(found.section)
+    expect(list).not.toBeNull()
+    expect(list!.textContent).toContain("Jobs based on your preferences")
+    useWholePage(true, found)
+    expect(list!.style.display).toBe("none")
+    const row = list!.parentElement!
+    expect(row.style.getPropertyValue("grid-template-columns")).toBe("minmax(0, 1fr)")
+    const detail = Array.from(row.children).find((child) => child.contains(found.section)) as HTMLElement
+    expect(detail.style.getPropertyValue("grid-column")).toBe("1 / -1")
+    expect(detail.style.getPropertyValue("flex")).toBe("1 1 auto")
+    expect(found.section.style.display).not.toBe("none")
+  })
+
+  it("brings the job list column back when the setting is off", () => {
+    const found = findAboutTheJob(document)!
+    const list = findJobListColumn(found.section)!
+    useWholePage(true, found)
+    useWholePage(false, found)
+    expect(list.style.display).toBe("")
+    expect(list.parentElement!.style.getPropertyValue("grid-template-columns")).toBe("")
   })
 })

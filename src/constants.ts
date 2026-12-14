@@ -21,23 +21,29 @@ export const DEBUG = false
 
 // What the extension does with the "About the job" section. Every action is on
 // until the user turns it off in the Options page.
-export type JobDescriptionKey = "expand" | "moveToTop" | "highlightWords"
+export type JobDescriptionKey = "expand" | "moveToTop" | "highlightWords" | "wholePage"
 
 export const jobDescriptionDefaults: Record<JobDescriptionKey, boolean> = {
   expand: true,
   moveToTop: true,
   highlightWords: true,
+  wholePage: true,
 }
 
 export const jobDescriptionOptions: { key: JobDescriptionKey; label: string }[] = [
   { key: "expand", label: "Expand job description" },
   { key: "moveToTop", label: "Move job description to the top" },
   { key: "highlightWords", label: "Highlight words in the job description" },
+  { key: "wholePage", label: "Use the whole page width for the job description" },
 ]
 
 export const jobDescriptionRadius = "5px"
 export const jobDescriptionPadding = "5px"
 export const jobsPathPrefix = "/jobs/"
+
+// LinkedIn mounts every column of the job page inside this test id. The job list
+// column and the job description column each hold one.
+export const lazyColumnSelector = '[data-testid="lazy-column"]'
 
 export const ABOUT_THE_JOB = "About the job"
 export const ABOUT_THE_JOB_PARENT_LEVEL = 2 // The section starts this many parents above its heading.
