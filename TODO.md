@@ -14,6 +14,8 @@
   It should also have an option for "case-sensitive" text comparison (unchecked by default)
   So that when checked "Java" and "java" are not the same.
   The insertion of a word in a list when already exists in the other list should also be impeded (tthis check should be always case insensitive).
+- Feature 30 - Update the scripts and the use of scripts (workflow) to set the version.
+  Copy the mechanism from https://github.com/AI-Team-26/template.chrome-extension, a single script used for both main and local.
 
 ## Done
 
