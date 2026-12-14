@@ -1,6 +1,7 @@
 // Highlights user-chosen words (like Java, .net, Rust) inside a given element,
-// in the given color. It walks only text nodes and wraps each whole-word match in
-// a colored span.
+// in the given color. By default every case of a word matches; with
+// caseSensitive on, only the exact typed case matches. It walks only text
+// nodes and wraps each whole-word match in a colored span.
 // Buttons, links and spans already marked are skipped, so the page observer
 // does not react to its own changes.
 
@@ -8,16 +9,16 @@ function escapeRegExp(word: string): string {
   return word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 }
 
-export function highlightWords(root: ParentNode, words: string[], color: string): void {
+export function highlightWords(root: ParentNode, words: string[], color: string, caseSensitive = false): void {
   const pattern = words
     .map((word) => word.trim())
     .filter(Boolean)
     .map(escapeRegExp)
     .join("|")
   if (!pattern) return
-  // Whole words only, case-insensitive. Lookarounds instead of \b so words
+  // Whole words only. Lookarounds instead of \b so words
   // with symbol edges like ".net" and "C++" still match.
-  const regex = new RegExp(`(?<!\\w)(${pattern})(?!\\w)`, "gi")
+  const regex = new RegExp(`(?<!\\w)(${pattern})(?!\\w)`, caseSensitive ? "g" : "gi")
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
       const parent = node.parentElement

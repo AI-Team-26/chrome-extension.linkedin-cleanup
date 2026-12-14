@@ -21,13 +21,14 @@ export const DEBUG = false
 
 // What the extension does with the "About the job" section. Every action is on
 // until the user turns it off in the Options page.
-export type JobDescriptionKey = "expand" | "moveToTop" | "highlightWords" | "wholePage"
+export type JobDescriptionKey = "expand" | "moveToTop" | "highlightWords" | "wholePage" | "caseSensitive"
 
 export const jobDescriptionDefaults: Record<JobDescriptionKey, boolean> = {
   expand: true,
   moveToTop: true,
   highlightWords: true,
   wholePage: true,
+  caseSensitive: false,
 }
 
 export const jobDescriptionOptions: { key: JobDescriptionKey; label: string }[] = [
@@ -35,6 +36,7 @@ export const jobDescriptionOptions: { key: JobDescriptionKey; label: string }[] 
   { key: "moveToTop", label: "Move job description to the top" },
   { key: "highlightWords", label: "Highlight words in the job description" },
   { key: "wholePage", label: "Use the whole page width for the job description" },
+  { key: "caseSensitive", label: "Match highlighted words exactly as typed (case-sensitive)" },
 ]
 
 export const jobDescriptionRadius = "5px"

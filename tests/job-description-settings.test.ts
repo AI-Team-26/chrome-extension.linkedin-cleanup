@@ -91,6 +91,19 @@ describe("job description settings", () => {
     expect(clicks()).toBe(0)
   })
 
+  it("marks every case by default and only the typed case when case-sensitive is on", async () => {
+    await chrome.storage.sync.set({ jobDescription: jobDescriptionDefaults, goodWords: ["kotlin"] })
+    buildPage()
+    vi.resetModules()
+    await import("../src/cleanup-job")
+    await Promise.resolve()
+    expect(markedTexts()).toEqual(["Kotlin"])
+    await chrome.storage.sync.set({
+      jobDescription: { ...jobDescriptionDefaults, caseSensitive: true },
+    })
+    expect(markedTexts()).toEqual([])
+  })
+
   it("does not mark words when highlight words is off", async () => {
     await setUpPage({ ...jobDescriptionDefaults, highlightWords: false })
     expect(markedTexts()).toEqual([])

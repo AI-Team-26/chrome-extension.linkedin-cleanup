@@ -83,6 +83,19 @@ describe("options page", () => {
     expect(listedWords("good-words")).toEqual(defaultGoodWords)
   })
 
+  it("does not add a word already in the other list, in any case", async () => {
+    await chrome.storage.sync.set({ goodWords: ["Java"], badWords: [] })
+    await setUpPage()
+    const input = document.querySelector<HTMLInputElement>("#new-bad-word")!
+    const add = document.querySelector<HTMLButtonElement>("#add-bad-word")!
+    input.value = "java"
+    add.click()
+    expect(listedWords("bad-words")).toEqual([])
+    input.value = "RUST"
+    add.click()
+    expect(listedWords("bad-words")).toEqual(["RUST"])
+  })
+
   it("removes a word with its Remove button", async () => {
     await chrome.storage.sync.set({ goodWords: ["Java", "Rust"], badWords: [] })
     await setUpPage()
@@ -155,11 +168,13 @@ describe("options page", () => {
     expect(stored.hiddenSections).toEqual({ ...hiddenSectionDefaults, profileAndResume: false })
   })
 
-  it("shows one checked option for each job description action", async () => {
+  it("shows one option per job description action with its stored state", async () => {
     await setUpPage()
     const checkboxes = Array.from(document.querySelectorAll<HTMLInputElement>("#job-description-list input"))
     expect(checkboxes).toHaveLength(jobDescriptionOptions.length)
-    for (const checkbox of checkboxes) expect(checkbox.checked).toBe(true)
+    for (let i = 0; i < checkboxes.length; i++) {
+      expect(checkboxes[i].checked).toBe(jobDescriptionDefaults[jobDescriptionOptions[i].key])
+    }
     expect(document.querySelector("#job-description-list")!.textContent).toContain("Move job description to the top")
   })
 

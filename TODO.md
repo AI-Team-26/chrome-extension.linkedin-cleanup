@@ -10,10 +10,6 @@
 - Fature 28 - Settings
   When empty the good/bad words should show "empty list", "none" or similar.
   The "Add" button should has a top margin... or betetr, it has to stay on hte right of the input.
-- Feature 29 - Highlight words should have a on/off switch
-  It should also have an option for "case-sensitive" text comparison (unchecked by default)
-  So that when checked "Java" and "java" are not the same.
-  The insertion of a word in a list when already exists in the other list should also be impeded (tthis check should be always case insensitive).
 - Feature 30 - Update the scripts and the use of scripts (workflow) to set the version.
   Copy the mechanism from https://github.com/AI-Team-26/template.chrome-extension, a single script used for both main and local.
 
@@ -24,3 +20,4 @@
 - [feat/20_good_bad_word_lists] Two word lists: Good (green) and Bad (red).
 - [feat/24_settings-helper] One shared settings reader (`src/settings.ts`) for the content script and the Options page.
 - [feat/27_words_ui_side_by_side] Word lists side by side; words shown in their green/red constant color.
+- [feat/29_word_match_options] Case-sensitive matching option; a word cannot join both lists.
