@@ -15,13 +15,8 @@
       "command": "git add TODO.md && git commit -m 'todo: add task' && git pull --rebase --autostash origin main && git push --force",
       "group": "none"
     },
-    //{
-    //  "label": "▶️ Run",
-    //  "type": "shell",
-    //  "command": "${workspaceFolder}/scripts/run_a_tool.sh"
-    //},
     {
-      "label": "▶️ pnpm: Build",
+      "label": "▶️ pnpm: Build-local",
       "type": "shell",
       "command": "pnpm build:local",
       "group": {
