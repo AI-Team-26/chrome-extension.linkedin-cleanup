@@ -1,0 +1,86 @@
+# Ships the extension: builds, tags with CalVer, publishes a GitHub Release.
+# Runs ONLY on pushes to main or manually via dispatch.
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+# required to create tags and releases
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build extension
+        run: pnpm build
+
+      # It writes the release version into dist/ and prints it back to us.
+      - name: Stamp release version
+        run: |
+          VERSION=$(node scripts/prepare-dist.mjs)
+          echo "RELEASE_VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Package dist as zip
+        run: cd dist && zip -r ../chrome-extension.zip .
+
+      # Release notes = newest CHANGELOG.md section, or a generic line if absent.
+      - name: Prepare release notes
+        run: |
+          if [ -f CHANGELOG.md ]; then
+            awk '/^## /{if(found) exit; found=1} found' CHANGELOG.md > notes.txt
+          else
+            NAME=$(jq -r .name src/manifest.json)
+            echo "${NAME} v${RELEASE_VERSION}" > notes.txt
+          fi
+
+      # Create-or-update so same-day rebuilds refresh this release in place
+      # instead of failing on an existing tag.
+      - name: Publish GitHub Release
+        run: |
+          TAG="v${RELEASE_VERSION}"
+          # Only create+push the tag if it doesn't already exist on the remote.
+          if ! git ls-remote --exit-code --tags origin "${TAG}" >/dev/null 2>&1; then
+            git tag "${TAG}"
+            git push origin "${TAG}"
+          fi
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" chrome-extension.zip --clobber
+            gh release edit "${TAG}" --title "${TAG}" --notes-file notes.txt
+          else
+            gh release create "${TAG}" chrome-extension.zip \
+              --title "${TAG}" --notes-file notes.txt
+          fi
+
+      # Releases are the permanent distribution channel; keep only the 3 newest so
+      # cumulative asset size stays bounded against the repository storage quota.
+      - name: Keep last 3 releases
+        if: always()
+        run: gh release list --limit 4 --json tagName --jq '.[].tagName' | tail -n +4 | xargs -rn1 gh release delete --cleanup-tag
+
+      - name: Report result
+        if: always()
+        run: |
+          echo "## Release result" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Version: \`${RELEASE_VERSION}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Zip size: $(du -h chrome-extension.zip | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
