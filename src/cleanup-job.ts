@@ -33,16 +33,16 @@ export type AboutTheJobSection = { heading: HTMLElement; section: HTMLDivElement
 
 function cleanUpJobPage(): void {
   if (!settings || !location.pathname.startsWith(jobsPathPrefix)) return
-  const found = findAboutTheJob(document)
-  if (found) {
-    if (settings.jobDescription.expand) expandJobDescription(found)
-    if (settings.jobDescription.moveToTop) moveJobDescriptionToTop(found)
-    useWholePage(settings.jobDescription.wholePage, found)
-    highlightJobDescription(found)
+  const aboutTheJob = findAboutTheJob(document)
+  if (aboutTheJob) {
+    if (settings.jobDescription.expand) expandJobDescription(aboutTheJob)
+    if (settings.jobDescription.moveToTop) moveJobDescriptionToTop(aboutTheJob)
+    useWholePage(settings.jobDescription.wholePage, aboutTheJob)
+    highlightJobDescription(aboutTheJob)
     if (settings.jobDescription.highlightWords) {
       // Bad first: a word present in both lists shows red.
-      highlightWords(found.section, settings.badWords, colors.badWord)
-      highlightWords(found.section, settings.goodWords, colors.goodWord)
+      highlightWords(aboutTheJob.section, settings.badWords, colors.badWord)
+      highlightWords(aboutTheJob.section, settings.goodWords, colors.goodWord)
     }
   }
   hideSections(document, settings.hiddenSections)
@@ -63,8 +63,8 @@ export function findAboutTheJob(root: ParentNode): AboutTheJobSection | null {
   return null
 }
 
-export function expandJobDescription(found: AboutTheJobSection): void {
-  for (const button of found.section.querySelectorAll("button")) {
+export function expandJobDescription(aboutTheJob: AboutTheJobSection): void {
+  for (const button of aboutTheJob.section.querySelectorAll("button")) {
     if (button.dataset.expandClicked) continue
     const hasMore = Array.from(button.querySelectorAll("span")).some((span) =>
       /more$/.test(span.textContent?.trim() ?? ""),
@@ -82,8 +82,8 @@ export function expandJobDescription(found: AboutTheJobSection): void {
 // wrappers that hold nothing else; the outermost of them is moved, so the
 // section keeps its spacing. Turning the setting off later leaves the section
 // where it is until the page reloads.
-export function moveJobDescriptionToTop(found: AboutTheJobSection): void {
-  let node: HTMLElement = found.section
+export function moveJobDescriptionToTop(aboutTheJob: AboutTheJobSection): void {
+  let node: HTMLElement = aboutTheJob.section
   let parent = node.parentElement
   while (parent && parent !== document.body && parent.children.length === 1) {
     node = parent
@@ -98,8 +98,8 @@ export function moveJobDescriptionToTop(found: AboutTheJobSection): void {
 // that box use the full width, and both columns grow into the space. When the
 // setting is off the width is cleared again. The observer runs again on every DOM
 // change, so the box keeps the full width after a re-render.
-export function useWholePage(enabled: boolean, found: AboutTheJobSection): void {
-  if (!findJobListColumn(found.section)) return
+export function useWholePage(enabled: boolean, aboutTheJob: AboutTheJobSection): void {
+  if (!findJobListColumn(aboutTheJob.section)) return
   const mainArea = document.querySelector(mainAreaSelector)
   if (!(mainArea instanceof HTMLElement)) return
   setStyle(mainArea, "width", enabled ? "100%" : "")
@@ -129,12 +129,12 @@ function setStyle(el: HTMLElement, name: string, value: string): void {
 }
 
 // Highlight the "About the job" heading and the section around it.
-export function highlightJobDescription(found: AboutTheJobSection): void {
-  found.heading.style.color = colors.highlight
-  found.section.style.backgroundColor = colors.jobDescriptionBackground
-  found.section.style.border = colors.jobDescriptionBorder
-  found.section.style.borderRadius = jobDescriptionRadius
-  found.section.style.padding = jobDescriptionPadding
+export function highlightJobDescription(aboutTheJob: AboutTheJobSection): void {
+  aboutTheJob.heading.style.color = colors.highlight
+  aboutTheJob.section.style.backgroundColor = colors.jobDescriptionBackground
+  aboutTheJob.section.style.border = colors.jobDescriptionBorder
+  aboutTheJob.section.style.borderRadius = jobDescriptionRadius
+  aboutTheJob.section.style.padding = jobDescriptionPadding
 }
 
 // Hide a section and put the section name in parentheses in its place, or bring
