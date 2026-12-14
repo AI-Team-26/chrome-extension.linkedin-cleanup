@@ -19,8 +19,8 @@ const PAGE_HTML = `
   <ul class="word-list" id="bad-words"></ul>
   <input id="new-bad-word" type="text" />
   <button class="add-word" id="add-bad-word">Add</button>
-  <button id="save-words">Save</button>
-  <button id="close-panel">Close</button>
+  <button id="save">Save</button>
+  <button id="close">Close</button>
   <span id="status"></span>
 `
 
@@ -96,7 +96,7 @@ describe("options page", () => {
     const input = document.querySelector<HTMLInputElement>("#new-good-word")!
     input.value = "Kotlin"
     document.querySelector<HTMLButtonElement>("#add-good-word")!.click()
-    document.querySelector<HTMLButtonElement>("#save-words")!.click()
+    document.querySelector<HTMLButtonElement>("#save")!.click()
     await Promise.resolve()
     const stored = await chrome.storage.sync.get({ goodWords: [], badWords: [], highlightWords: null })
     expect(stored.goodWords).toEqual([...defaultGoodWords, "Kotlin"])
@@ -107,7 +107,7 @@ describe("options page", () => {
 
   it("clears the Saved status when the list changes again", async () => {
     await setUpPage()
-    document.querySelector<HTMLButtonElement>("#save-words")!.click()
+    document.querySelector<HTMLButtonElement>("#save")!.click()
     await Promise.resolve()
     expect(document.querySelector("#status")!.textContent).toBe("Saved")
     document.querySelector<HTMLButtonElement>("#good-words li button")!.click()
@@ -117,7 +117,7 @@ describe("options page", () => {
   it("shows Save failed in red when the storage write fails, green again on retry", async () => {
     await setUpPage()
     const status = document.querySelector<HTMLSpanElement>("#status")!
-    const save = document.querySelector<HTMLButtonElement>("#save-words")!
+    const save = document.querySelector<HTMLButtonElement>("#save")!
     vi.spyOn(chrome.storage.sync, "set").mockRejectedValueOnce(new Error("quota exceeded"))
     save.click()
     await Promise.resolve()
@@ -149,7 +149,7 @@ describe("options page", () => {
     const checkbox = listedSections()[hideSectionRules.findIndex((rule) => rule.key === "profileAndResume")]
     checkbox.checked = false
     checkbox.dispatchEvent(new Event("change"))
-    document.querySelector<HTMLButtonElement>("#save-words")!.click()
+    document.querySelector<HTMLButtonElement>("#save")!.click()
     await Promise.resolve()
     const stored = await chrome.storage.sync.get({ hiddenSections: hiddenSectionDefaults })
     expect(stored.hiddenSections).toEqual({ ...hiddenSectionDefaults, profileAndResume: false })
@@ -176,7 +176,7 @@ describe("options page", () => {
     const checkbox = document.querySelectorAll<HTMLInputElement>("#job-description-list input")[0]
     checkbox.checked = false
     checkbox.dispatchEvent(new Event("change"))
-    document.querySelector<HTMLButtonElement>("#save-words")!.click()
+    document.querySelector<HTMLButtonElement>("#save")!.click()
     await Promise.resolve()
     const stored = await chrome.storage.sync.get({ jobDescription: jobDescriptionDefaults })
     expect(stored.jobDescription).toEqual({ ...jobDescriptionDefaults, [jobDescriptionOptions[0].key]: false })
@@ -189,13 +189,13 @@ describe("options page", () => {
   it("closes the side panel when Close is clicked", async () => {
     await setUpPage()
     const close = vi.spyOn(window, "close").mockImplementation(() => {})
-    document.querySelector<HTMLButtonElement>("#close-panel")!.click()
+    document.querySelector<HTMLButtonElement>("#close")!.click()
     expect(close).toHaveBeenCalled()
   })
 
   it("clears the Saved status when a section setting changes", async () => {
     await setUpPage()
-    document.querySelector<HTMLButtonElement>("#save-words")!.click()
+    document.querySelector<HTMLButtonElement>("#save")!.click()
     await Promise.resolve()
     expect(document.querySelector("#status")!.textContent).toBe("Saved")
     const checkbox = listedSections()[0]

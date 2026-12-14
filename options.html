@@ -89,8 +89,8 @@
         gap: 8px;
       }
       .add-word,
-      #save-words,
-      #close-panel {
+      #save,
+      #close {
         color: white;
         border: none;
         border-radius: 6px;
@@ -103,18 +103,33 @@
       .add-word:hover {
         background: #004985;
       }
-      #save-words {
+    .word-add-row{
+        display: flex;
+    }
+    .word-add-rowinput[type="text"] {
+        flex: 1;
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+        margin-right: -5px;
+    }
+    .word-add-row .add-word {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+        margin-left: -5px;
+    }
+
+      #save {
         flex: 1;
         background: #0a8a3a;
       }
-      #save-words:hover {
+      #save:hover {
         background: #06632a;
       }
-      #close-panel {
+      #close {
         max-width: 140px;
         background: #808080;
       }
-      #close-panel:hover {
+      #close:hover {
         background: #5a5a5a;
       }
       #status {
@@ -133,14 +148,18 @@
       <div class="word-box">
         <h2>Good words</h2>
         <ul class="word-list" id="good-words"></ul>
-        <input id="new-good-word" type="text" placeholder="e.g. Java" />
-        <button class="add-word" id="add-good-word">Add</button>
+        <div class="word-add-row">
+          <input id="new-good-word" type="text" placeholder="e.g. Java" />
+          <button style="position: relative;; float: right" class="add-word" id="add-good-word">Add</button>
+        </div>
       </div>
       <div class="word-box">
         <h2>Bad words</h2>
         <ul class="word-list" id="bad-words"></ul>
-        <input id="new-bad-word" type="text" placeholder="e.g. Oracle" />
-        <button class="add-word" id="add-bad-word">Add</button>
+        <div class="word-add-row">
+          <input id="new-bad-word" type="text" placeholder="e.g. Oracle" />
+          <button class="add-word" id="add-bad-word">Add</button>
+        </div>
       </div>
     </div>
     <h1>Sections to hide</h1>
@@ -148,8 +167,8 @@
     <div id="section-list"></div>
     <hr />
     <div id="form-buttons">
-      <button id="save-words">Save</button>
-      <button id="close-panel">Close</button>
+      <button id="save">Save</button>
+      <button id="close">Close</button>
     </div>
     <p><span id="status"></span></p>
     <script type="module" src="/src/options-page.ts"></script>

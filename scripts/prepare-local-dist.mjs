@@ -14,4 +14,4 @@ const version = [
 fs.writeFileSync("dist/manifest.json", fs.readFileSync("src/manifest.json", "utf8").replace("__VERSION__", version))
 fs.cpSync("images", "dist/images", { recursive: true })
 
-console.log(`dist ready, version ${version}`)
+console.log(`!!! dist ready !!! version ${version}`)
