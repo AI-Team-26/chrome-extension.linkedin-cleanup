@@ -122,9 +122,9 @@ describe("real job page", () => {
     expect(list).not.toBeNull()
     expect(list!.textContent).toContain("Jobs based on your preferences")
     useWholePage(true, found)
-    const columnsBox = document.querySelector("main > div > div:nth-child(2)") as HTMLElement
-    expect(columnsBox.contains(list!)).toBe(true)
-    expect(columnsBox.style.getPropertyValue("width")).toBe("100%")
+    const mainArea = document.querySelector("main > div > div:nth-child(2)") as HTMLElement
+    expect(mainArea.contains(list!)).toBe(true)
+    expect(mainArea.style.getPropertyValue("width")).toBe("100%")
     expect(list!.getAttribute("style")).toBeNull()
     expect(found.section.style.display).not.toBe("none")
   })
@@ -134,8 +134,8 @@ describe("real job page", () => {
     const list = findJobListColumn(found.section)!
     useWholePage(true, found)
     useWholePage(false, found)
-    const columnsBox = document.querySelector("main > div > div:nth-child(2)") as HTMLElement
-    expect(columnsBox.style.getPropertyValue("width")).toBe("")
+    const mainArea = document.querySelector("main > div > div:nth-child(2)") as HTMLElement
+    expect(mainArea.style.getPropertyValue("width")).toBe("")
     expect(list.getAttribute("style")).toBeNull()
     expect(document.querySelector("main")!.getAttribute("style")).toBeNull()
   })

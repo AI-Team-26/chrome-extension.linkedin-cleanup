@@ -19,7 +19,7 @@ import {
   hideSectionRules,
   hiddenSectionDefaults,
   jobListSelector,
-  columnsBoxSelector,
+  mainAreaSelector,
   type SectionKey,
 } from "./constants"
 import { highlightWords, unhighlightWords } from "./highlight-words"
@@ -100,9 +100,9 @@ export function moveJobDescriptionToTop(found: AboutTheJobSection): void {
 // change, so the box keeps the full width after a re-render.
 export function useWholePage(enabled: boolean, found: AboutTheJobSection): void {
   if (!findJobListColumn(found.section)) return
-  const columnsBox = document.querySelector(columnsBoxSelector)
-  if (!(columnsBox instanceof HTMLElement)) return
-  setStyle(columnsBox, "width", enabled ? "100%" : "")
+  const mainArea = document.querySelector(mainAreaSelector)
+  if (!(mainArea instanceof HTMLElement)) return
+  setStyle(mainArea, "width", enabled ? "100%" : "")
 }
 
 // The job list column is the column that holds the job list of the search page,
