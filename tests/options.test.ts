@@ -8,7 +8,7 @@ import {
   jobDescriptionDefaults,
   jobDescriptionOptions,
 } from "../src/constants"
-import { initOptions } from "../src/options"
+import { initOptions } from "../src/options-page"
 
 const PAGE_HTML = `
   <div id="job-description-list"></div>
