@@ -1,8 +1,8 @@
 // Content script for LinkedIn job pages. For the "About the job" section it
 // expands the description (clicks the "more" button inside the section only),
-// moves the section to the top, lets the description use the whole page width
-// (hides the job list beside it) and highlights the user's chosen words inside
-// it; each action can be turned off in the Options page. It also hides the
+// moves the section to the top, lets the description use the free space on the
+// sides of the page and highlights the user's chosen words inside it; each
+// action can be turned off in the Options page. It also hides the
 // annoying sections (see hideSectionRules) behind a tiny red text naming the
 // hidden section, unless the user turned that section off in the Options page.
 // With DEBUG on, sections that would be hidden get a red border instead.
@@ -92,20 +92,23 @@ export function moveJobDescriptionToTop(found: AboutTheJobSection): void {
   if (parent && parent.firstElementChild !== node) parent.prepend(node)
 }
 
-// LinkedIn shows the job list beside the job description, so the description
-// fills only part of the width. This finds the list column and, when the setting
-// is on, hides it so the description column takes its place. When the setting is
-// off the list comes back. The observer runs again on every DOM change, so the
-// list is hidden again after a re-render.
+// LinkedIn centers the job page in a box with a fixed max width, so a wide screen
+// keeps a large part of the width unused on both sides. This lets that box and
+// the boxes above it use the full width, and lets the description column take the
+// free space. The job list and the description stay side by side. When the
+// setting is off the styles are cleared again. The observer runs again on every
+// DOM change, so the boxes keep the full width after a re-render.
 export function useWholePage(enabled: boolean, found: AboutTheJobSection): void {
   const list = findJobListColumn(found.section)
   if (!list) return
   const row = list.parentElement
   const detail = row && Array.from(row.children).find((child) => child !== list && child.contains(found.section))
-  setStyle(list, "display", enabled ? "none" : "")
-  if (row) setStyle(row, "grid-template-columns", enabled ? "minmax(0, 1fr)" : "")
+  // The max width can sit on the row or on any box above it, so every box on the
+  // way up to the page body is allowed to grow.
+  for (let el: HTMLElement | null = row; el && el !== document.body; el = el.parentElement) {
+    setStyle(el, "max-width", enabled ? "100%" : "")
+  }
   if (detail instanceof HTMLElement) {
-    setStyle(detail, "grid-column", enabled ? "1 / -1" : "")
     setStyle(detail, "flex", enabled ? "1 1 auto" : "")
     setStyle(detail, "max-width", enabled ? "100%" : "")
   }

@@ -14,7 +14,7 @@
 
 ## Done
 
-- [feat/21_use_whole_page] Job description uses the whole page width; the job list beside it is hidden.
+- [feat/21_use_whole_page] Job description uses the free space on the sides of the page; the job list stays visible.
 - [feat/25_bluish_checkboxes] Settings checkboxes use the page blue instead of the OS accent color.
 - [feat/20_good_bad_word_lists] Two word lists: Good (green) and Bad (red).
 - [feat/24_settings-helper] One shared settings reader (`src/settings.ts`) for the content script and the Options page.

@@ -116,27 +116,30 @@ describe("real job page", () => {
     expect(document.querySelector("div[data-hidden]")).toBeNull()
   })
 
-  it("hides the job list column so the description uses the whole page", () => {
+  it("lets the job page use the free space beside it and keeps the job list", () => {
     const found = findAboutTheJob(document)!
     const list = findJobListColumn(found.section)
     expect(list).not.toBeNull()
     expect(list!.textContent).toContain("Jobs based on your preferences")
     useWholePage(true, found)
-    expect(list!.style.display).toBe("none")
     const row = list!.parentElement!
-    expect(row.style.getPropertyValue("grid-template-columns")).toBe("minmax(0, 1fr)")
     const detail = Array.from(row.children).find((child) => child.contains(found.section)) as HTMLElement
-    expect(detail.style.getPropertyValue("grid-column")).toBe("1 / -1")
+    expect(list!.getAttribute("style")).toBeNull()
+    expect(row.style.getPropertyValue("max-width")).toBe("100%")
+    expect(document.querySelector("main")!.style.getPropertyValue("max-width")).toBe("100%")
+    expect(detail.style.getPropertyValue("max-width")).toBe("100%")
     expect(detail.style.getPropertyValue("flex")).toBe("1 1 auto")
     expect(found.section.style.display).not.toBe("none")
   })
 
-  it("brings the job list column back when the setting is off", () => {
+  it("clears the width styles when the setting is off", () => {
     const found = findAboutTheJob(document)!
     const list = findJobListColumn(found.section)!
     useWholePage(true, found)
     useWholePage(false, found)
-    expect(list.style.display).toBe("")
-    expect(list.parentElement!.style.getPropertyValue("grid-template-columns")).toBe("")
+    expect(list.getAttribute("style")).toBeNull()
+    expect(list.parentElement!.style.getPropertyValue("max-width")).toBe("")
+    expect(document.querySelector("main")!.style.getPropertyValue("max-width")).toBe("")
+    expect(document.body.getAttribute("style")).toBeNull()
   })
 })

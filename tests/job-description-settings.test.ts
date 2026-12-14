@@ -104,21 +104,23 @@ describe("job description settings", () => {
     expect(sectionOrder()).toEqual(["wrapper", "other"])
   })
 
-  it("hides the job list column by default so the description uses the whole page", async () => {
+  it("uses the free space on the sides by default, keeping the job list", async () => {
     await chrome.storage.sync.set({ jobDescription: jobDescriptionDefaults, goodWords: [] })
     buildTwoPanePage()
     vi.resetModules()
     await import("../src/cleanup-job")
     await Promise.resolve()
-    expect(document.getElementById("list")!.style.display).toBe("none")
+    expect(document.getElementById("row")!.style.getPropertyValue("max-width")).toBe("100%")
+    expect(document.getElementById("list")!.getAttribute("style")).toBeNull()
   })
 
-  it("keeps the job list column when the whole page setting is off", async () => {
+  it("leaves the page width alone when the whole page setting is off", async () => {
     await chrome.storage.sync.set({ jobDescription: { ...jobDescriptionDefaults, wholePage: false }, goodWords: [] })
     buildTwoPanePage()
     vi.resetModules()
     await import("../src/cleanup-job")
     await Promise.resolve()
-    expect(document.getElementById("list")!.style.display).toBe("")
+    expect(document.getElementById("row")!.getAttribute("style")).toBeNull()
+    expect(document.getElementById("list")!.getAttribute("style")).toBeNull()
   })
 })

@@ -490,30 +490,35 @@ describe("useWholePage", () => {
   // The job list and the job description sit side by side; each holds a lazy column.
   function twoPanePage(): void {
     document.body.innerHTML = `
-      <div id="row">
-        <div id="list"><div data-testid="lazy-column">Job list</div></div>
-        <div id="detail"><div data-testid="lazy-column"><div id="section"><div><h2>About the job</h2></div></div></div></div>
+      <div id="box">
+        <div id="row">
+          <div id="list"><div data-testid="lazy-column">Job list</div></div>
+          <div id="detail"><div data-testid="lazy-column"><div id="section"><div><h2>About the job</h2></div></div></div></div>
+        </div>
       </div>`
   }
 
-  it("hides the job list column and lets the description column grow", () => {
+  it("lets the boxes above the columns use the full width and keeps the job list", () => {
     twoPanePage()
     useWholePage(true, findAboutTheJob(document)!)
-    expect(document.getElementById("list")!.style.display).toBe("none")
-    expect(document.getElementById("row")!.style.getPropertyValue("grid-template-columns")).toBe("minmax(0, 1fr)")
-    expect(document.getElementById("detail")!.style.getPropertyValue("grid-column")).toBe("1 / -1")
+    expect(document.getElementById("list")!.style.display).toBe("")
+    expect(document.getElementById("box")!.style.getPropertyValue("max-width")).toBe("100%")
+    expect(document.getElementById("row")!.style.getPropertyValue("max-width")).toBe("100%")
+    expect(document.getElementById("detail")!.style.getPropertyValue("max-width")).toBe("100%")
     expect(document.getElementById("detail")!.style.getPropertyValue("flex")).toBe("1 1 auto")
     expect(document.getElementById("section")!.style.display).not.toBe("none")
   })
 
-  it("brings the job list column back when the setting turns off", () => {
+  it("clears the width styles again when the setting turns off", () => {
     twoPanePage()
     const found = findAboutTheJob(document)!
     useWholePage(true, found)
     useWholePage(false, found)
-    expect(document.getElementById("list")!.style.display).toBe("")
-    expect(document.getElementById("row")!.style.getPropertyValue("grid-template-columns")).toBe("")
-    expect(document.getElementById("detail")!.style.getPropertyValue("grid-column")).toBe("")
+    expect(document.getElementById("box")!.style.getPropertyValue("max-width")).toBe("")
+    expect(document.getElementById("row")!.style.getPropertyValue("max-width")).toBe("")
+    expect(document.getElementById("detail")!.style.getPropertyValue("max-width")).toBe("")
+    expect(document.getElementById("detail")!.style.getPropertyValue("flex")).toBe("")
+    expect(document.getElementById("list")!.getAttribute("style")).toBeNull()
   })
 
   it("leaves the page alone when no job list column exists", () => {
