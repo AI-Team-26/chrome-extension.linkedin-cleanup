@@ -16,7 +16,12 @@
       h2 {
         margin-bottom: 0.3rem;
       }
+      .word-boxes {
+        display: flex;
+        gap: 1rem;
+      }
       .word-box {
+        flex: 1;
         margin-bottom: 1rem;
       }
       .word-list {
@@ -124,17 +129,19 @@
     <h1>Job description</h1>
     <div id="job-description-list"></div>
     <p>Words in these lists are highlighted inside the "About the job" section: good ones in green, bad ones in red.</p>
-    <div class="word-box">
-      <h2>Good words</h2>
-      <ul class="word-list" id="good-words"></ul>
-      <input id="new-good-word" type="text" placeholder="e.g. Java" />
-      <button class="add-word" id="add-good-word">Add</button>
-    </div>
-    <div class="word-box">
-      <h2>Bad words</h2>
-      <ul class="word-list" id="bad-words"></ul>
-      <input id="new-bad-word" type="text" placeholder="e.g. Oracle" />
-      <button class="add-word" id="add-bad-word">Add</button>
+    <div class="word-boxes">
+      <div class="word-box">
+        <h2>Good words</h2>
+        <ul class="word-list" id="good-words"></ul>
+        <input id="new-good-word" type="text" placeholder="e.g. Java" />
+        <button class="add-word" id="add-good-word">Add</button>
+      </div>
+      <div class="word-box">
+        <h2>Bad words</h2>
+        <ul class="word-list" id="bad-words"></ul>
+        <input id="new-bad-word" type="text" placeholder="e.g. Oracle" />
+        <button class="add-word" id="add-bad-word">Add</button>
+      </div>
     </div>
     <h1>Sections to hide</h1>
     <p>Unchecked sections stay visible on the job page.</p>
@@ -145,6 +152,6 @@
       <button id="close-panel">Close</button>
     </div>
     <p><span id="status"></span></p>
-    <script type="module" src="/src/options.ts"></script>
+    <script type="module" src="/src/options-page.ts"></script>
   </body>
 </html>
