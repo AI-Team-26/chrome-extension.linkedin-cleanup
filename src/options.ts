@@ -4,6 +4,7 @@
 // pick the changes up live.
 
 import {
+  colors,
   hideSectionRules,
   hiddenSectionDefaults,
   jobDescriptionDefaults,
@@ -31,12 +32,14 @@ export function initOptions(): void {
     status.textContent = ""
   }
 
-  // Binds one word box: its list, text field and Add button. Returns a render
+  // Binds one word box: its list, text field and Add button. Words are shown in
+  // the same color used to highlight them on the job page. Returns a render
   // function called again once the stored settings arrive.
   const bindWordList = (
     listId: string,
     inputId: string,
     addButtonId: string,
+    color: string,
     get: () => string[],
     set: (words: string[]) => void,
   ): (() => void) => {
@@ -50,6 +53,7 @@ export function initOptions(): void {
       list.innerHTML = ""
       for (const word of get()) {
         const item = document.createElement("li")
+        item.style.color = color
         item.textContent = word
         const remove = document.createElement("button")
         remove.textContent = "❌"
@@ -78,6 +82,7 @@ export function initOptions(): void {
     "good-words",
     "new-good-word",
     "add-good-word",
+    colors.goodWord,
     () => goodWords,
     (words) => (goodWords = words),
   )
@@ -85,6 +90,7 @@ export function initOptions(): void {
     "bad-words",
     "new-bad-word",
     "add-bad-word",
+    colors.badWord,
     () => badWords,
     (words) => (badWords = words),
   )

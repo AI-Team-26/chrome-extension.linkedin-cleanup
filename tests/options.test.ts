@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
+  colors,
   defaultBadWords,
   defaultGoodWords,
   hideSectionRules,
@@ -52,6 +53,13 @@ describe("options page", () => {
     await setUpPage()
     expect(listedWords("good-words")).toEqual(["Java"])
     expect(listedWords("bad-words")).toEqual(["Rust"])
+  })
+
+  it("shows each word in the same color used on the job page", async () => {
+    await chrome.storage.sync.set({ goodWords: ["Java"], badWords: ["Rust"] })
+    await setUpPage()
+    expect(document.querySelector<HTMLLIElement>("#good-words li")!.style.color).toBe(colors.goodWord)
+    expect(document.querySelector<HTMLLIElement>("#bad-words li")!.style.color).toBe(colors.badWord)
   })
 
   it("adds a typed word to its own list and clears the input", async () => {
