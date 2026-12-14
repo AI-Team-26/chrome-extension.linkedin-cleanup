@@ -18,7 +18,7 @@ import {
   jobDescriptionRadius,
   hideSectionRules,
   hiddenSectionDefaults,
-  lazyColumnSelector,
+  columnContentSelector,
   type SectionKey,
 } from "./constants"
 import { highlightWords, unhighlightWords } from "./highlight-words"
@@ -92,36 +92,44 @@ export function moveJobDescriptionToTop(found: AboutTheJobSection): void {
   if (parent && parent.firstElementChild !== node) parent.prepend(node)
 }
 
-// LinkedIn centers the job page in a box with a fixed max width, so a wide screen
-// keeps a large part of the width unused on both sides. This lets that box and
-// the boxes above it use the full width, and lets the description column take the
-// free space. The job list and the description stay side by side. When the
-// setting is off the styles are cleared again. The observer runs again on every
-// DOM change, so the boxes keep the full width after a re-render.
+// LinkedIn centers the job page in a box with a fixed max width, so on a wide
+// screen a large part of the width stays unused on both sides. This gives that
+// space to the job description: the description column and every box above it may
+// use the full width, and the description column takes the space that is freed.
+// The job list column keeps its size and stays visible. When the setting is off
+// the styles are cleared again. The observer runs again on every DOM change, so
+// the boxes keep the full width after a re-render.
 export function useWholePage(enabled: boolean, found: AboutTheJobSection): void {
   const list = findJobListColumn(found.section)
   if (!list) return
   const row = list.parentElement
   const detail = row && Array.from(row.children).find((child) => child !== list && child.contains(found.section))
-  // The max width can sit on the row or on any box above it, so every box on the
-  // way up to the page body is allowed to grow.
-  for (let el: HTMLElement | null = row; el && el !== document.body; el = el.parentElement) {
-    setStyle(el, "max-width", enabled ? "100%" : "")
+  if (!(detail instanceof HTMLElement)) return
+  // The max width sits on the job page box, above the row that holds the two
+  // columns, so a width set on the job description section alone would not help:
+  // every box on the way up to the page body may use the full width.
+  for (let box: HTMLElement | null = detail; box && box !== document.body; box = box.parentElement) {
+    setStyle(box, "max-width", enabled ? "100%" : "")
   }
-  if (detail instanceof HTMLElement) {
-    setStyle(detail, "flex", enabled ? "1 1 auto" : "")
-    setStyle(detail, "max-width", enabled ? "100%" : "")
-  }
+  // The description column takes the free space: grow, shrink if the space gets
+  // small, and start from the width the column already has (grow, shrink, basis).
+  setStyle(detail, "flex", enabled ? "1 1 auto" : "")
 }
 
-// The job list column is the sibling of the description column that holds
-// another lazy column. A page that shows a single job has no such sibling, so
-// nothing is returned and the page is left alone.
-export function findJobListColumn(section: HTMLElement): HTMLElement | null {
-  for (let node: HTMLElement | null = section; node && node !== document.body; node = node.parentElement) {
+// The job description column is the column that leads to the job description. The
+// other column of the pair is the job list. A page that shows a single job has one
+// column only, so nothing is returned and the page is left alone.
+export function findJobListColumn(jobDescriptionSection: HTMLElement): HTMLElement | null {
+  for (
+    let node: HTMLElement | null = jobDescriptionSection;
+    node && node !== document.body;
+    node = node.parentElement
+  ) {
     const parent = node.parentElement
     if (!parent) break
-    const list = Array.from(parent.children).find((child) => child !== node && child.querySelector(lazyColumnSelector))
+    const list = Array.from(parent.children).find(
+      (child) => child !== node && child.querySelector(columnContentSelector),
+    )
     if (list instanceof HTMLElement) return list
   }
   return null

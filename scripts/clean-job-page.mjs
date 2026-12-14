@@ -35,7 +35,7 @@ doc.write(fs.readFileSync(input, "utf8"))
 const drop = "script,style,link,meta,noscript,iframe,svg,img,video,audio,canvas,picture,source,object,embed,template"
 for (const el of doc.querySelectorAll(drop)) el.remove()
 
-const keep = new Set(["class", "id", "data-testid", "type"])
+const keep = new Set(["class", "id", "data-testid", "data-component-type", "componentkey", "type"])
 for (const el of doc.querySelectorAll("*")) {
   for (const name of el.getAttributeNames()) {
     if (!keep.has(name)) el.removeAttribute(name)

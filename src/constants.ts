@@ -41,9 +41,12 @@ export const jobDescriptionRadius = "5px"
 export const jobDescriptionPadding = "5px"
 export const jobsPathPrefix = "/jobs/"
 
-// LinkedIn mounts every column of the job page inside this test id. The job list
-// column and the job description column each hold one.
-export const lazyColumnSelector = '[data-testid="lazy-column"]'
+// LinkedIn mounts the content of every column of the job page inside a box like
+// this one: the rows are only built when they come on screen. Both the job list
+// column and the job description column hold one. The component type is the
+// marker LinkedIn uses for its own code; the test id is kept for saved pages that
+// do not carry it.
+export const columnContentSelector = '[data-component-type="LazyColumn"], [data-testid="lazy-column"]'
 
 export const ABOUT_THE_JOB = "About the job"
 export const ABOUT_THE_JOB_PARENT_LEVEL = 2 // The section starts this many parents above its heading.
