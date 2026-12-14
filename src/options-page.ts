@@ -32,8 +32,9 @@ export function initOptions(): void {
     status.textContent = ""
   }
 
-  // Binds one word box: its list, text field and Add button. Words are shown in
-  // the same color used to highlight them on the job page. Returns a render
+  // Binds one word box: its list, text field and Add button. A word already in
+  // either list is refused, always case-insensitive. Words are shown in the
+  // same color used to highlight them on the job page. Returns a render
   // function called again once the stored settings arrive.
   const bindWordList = (
     listId: string,
@@ -42,6 +43,7 @@ export function initOptions(): void {
     color: string,
     get: () => string[],
     set: (words: string[]) => void,
+    others: () => string[],
   ): (() => void) => {
     const list = document.querySelector<HTMLUListElement>(`#${listId}`)!
     const input = document.querySelector<HTMLInputElement>(`#${inputId}`)!
@@ -69,8 +71,8 @@ export function initOptions(): void {
 
     addButton.addEventListener("click", () => {
       const word = input.value.trim()
-      // Matching is case-insensitive, so the same word in another case is a duplicate.
-      if (!word || get().some((other) => other.toLowerCase() === word.toLowerCase())) return
+      // The check stays case-insensitive even when matching on the page is not.
+      if (!word || [...get(), ...others()].some((other) => other.toLowerCase() === word.toLowerCase())) return
       set([...get(), word])
       input.value = ""
       render()
@@ -85,6 +87,7 @@ export function initOptions(): void {
     colors.goodWord,
     () => goodWords,
     (words) => (goodWords = words),
+    () => badWords,
   )
   const renderBadWords = bindWordList(
     "bad-words",
@@ -93,6 +96,7 @@ export function initOptions(): void {
     colors.badWord,
     () => badWords,
     (words) => (badWords = words),
+    () => goodWords,
   )
 
   const renderCheckboxes = (

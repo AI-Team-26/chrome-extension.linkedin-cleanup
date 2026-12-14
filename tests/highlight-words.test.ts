@@ -27,6 +27,12 @@ describe("highlightWords", () => {
     expect(markedSpans().map((span) => span.textContent)).toEqual(["java", "JAVA", "Java"])
   })
 
+  it("matches only the typed case when case-sensitive", () => {
+    document.body.innerHTML = "<div id=root><p>java and JAVA and Java</p></div>"
+    highlightWords(document.getElementById("root")!, ["Java"], colors.goodWord, true)
+    expect(markedSpans().map((span) => span.textContent)).toEqual(["Java"])
+  })
+
   it("matches whole words only", () => {
     document.body.innerHTML = "<div id=root><p>JavaScript andJAVA Java</p></div>"
     highlightWords(document.getElementById("root")!, ["Java"], colors.goodWord)

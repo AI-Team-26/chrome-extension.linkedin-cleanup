@@ -41,8 +41,9 @@ function cleanUpJobPage(): void {
     highlightJobDescription(aboutTheJob)
     if (settings.jobDescription.highlightWords) {
       // Bad first: a word present in both lists shows red.
-      highlightWords(aboutTheJob.section, settings.badWords, colors.badWord)
-      highlightWords(aboutTheJob.section, settings.goodWords, colors.goodWord)
+      const caseSensitive = settings.jobDescription.caseSensitive
+      highlightWords(aboutTheJob.section, settings.badWords, colors.badWord, caseSensitive)
+      highlightWords(aboutTheJob.section, settings.goodWords, colors.goodWord, caseSensitive)
     }
   }
   hideSections(document, settings.hiddenSections)
