@@ -19,6 +19,7 @@ import {
   hideSectionRules,
   hiddenSectionDefaults,
   jobListSelector,
+  columnsBoxSelector,
   type SectionKey,
 } from "./constants"
 import { highlightWords, unhighlightWords } from "./highlight-words"
@@ -92,28 +93,16 @@ export function moveJobDescriptionToTop(found: AboutTheJobSection): void {
   if (parent && parent.firstElementChild !== node) parent.prepend(node)
 }
 
-// LinkedIn centers the job page in a box with a fixed max width, so on a wide
-// screen a large part of the width stays unused on both sides. This gives that
-// space to the job description: the description column and every box above it may
-// use the full width, and the description column takes the space that is freed.
-// The job list column keeps its size and stays visible. When the setting is off
-// the styles are cleared again. The observer runs again on every DOM change, so
-// the boxes keep the full width after a re-render.
+// LinkedIn gives the box that holds the job list and the job description a fixed
+// width, so on a wide screen the free space on the sides stays empty. This lets
+// that box use the full width, and both columns grow into the space. When the
+// setting is off the width is cleared again. The observer runs again on every DOM
+// change, so the box keeps the full width after a re-render.
 export function useWholePage(enabled: boolean, found: AboutTheJobSection): void {
-  const list = findJobListColumn(found.section)
-  if (!list) return
-  const row = list.parentElement
-  const detail = row && Array.from(row.children).find((child) => child !== list && child.contains(found.section))
-  if (!(detail instanceof HTMLElement)) return
-  // The max width sits on the job page box, above the row that holds the two
-  // columns, so a width set on the job description section alone would not help:
-  // every box on the way up to the page body may use the full width.
-  for (let box: HTMLElement | null = detail; box && box !== document.body; box = box.parentElement) {
-    setStyle(box, "max-width", enabled ? "100%" : "")
-  }
-  // The description column takes the free space: grow, shrink if the space gets
-  // small, and start from the width the column already has (grow, shrink, basis).
-  setStyle(detail, "flex", enabled ? "1 1 auto" : "")
+  if (!findJobListColumn(found.section)) return
+  const columnsBox = document.querySelector(columnsBoxSelector)
+  if (!(columnsBox instanceof HTMLElement)) return
+  setStyle(columnsBox, "width", enabled ? "100%" : "")
 }
 
 // The job list column is the column that holds the job list of the search page,

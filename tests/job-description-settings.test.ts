@@ -21,13 +21,21 @@ function buildPage(): void {
     </div>`
 }
 
-// The job list and the job description sit side by side; each holds a lazy column.
+// The job list and the job description sit side by side in the second box of the
+// page content; the job list box carries the search results key.
 function buildTwoPanePage(): void {
   document.body.innerHTML = `
-    <div id="row">
-      <div id="list"><div data-testid="lazy-column" componentkey="SearchResultsMainContent">Jobs based on your preferences</div></div>
-      <div id="detail"><div data-testid="lazy-column"><div id="section"><div><h2>About the job</h2></div><p>Java and Kotlin</p></div></div></div>
-    </div>`
+    <main>
+      <div>
+        <div></div>
+        <div id="box">
+          <div id="row">
+            <div id="list"><div componentkey="SearchResultsMainContent">Jobs based on your preferences</div></div>
+            <div id="detail"><div><div id="section"><div><h2>About the job</h2></div><p>Java and Kotlin</p></div></div></div></div>
+          </div>
+        </div>
+      </div>
+    </main>`
 }
 
 // Store the settings before building the page: content script instances loaded
@@ -110,7 +118,7 @@ describe("job description settings", () => {
     vi.resetModules()
     await import("../src/cleanup-job")
     await Promise.resolve()
-    expect(document.getElementById("row")!.style.getPropertyValue("max-width")).toBe("100%")
+    expect(document.getElementById("box")!.style.getPropertyValue("width")).toBe("100%")
     expect(document.getElementById("list")!.getAttribute("style")).toBeNull()
   })
 
@@ -120,7 +128,7 @@ describe("job description settings", () => {
     vi.resetModules()
     await import("../src/cleanup-job")
     await Promise.resolve()
-    expect(document.getElementById("row")!.getAttribute("style")).toBeNull()
+    expect(document.getElementById("box")!.style.getPropertyValue("width")).toBe("")
     expect(document.getElementById("list")!.getAttribute("style")).toBeNull()
   })
 })

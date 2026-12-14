@@ -116,30 +116,27 @@ describe("real job page", () => {
     expect(document.querySelector("div[data-hidden]")).toBeNull()
   })
 
-  it("lets the job page use the free space beside it and keeps the job list", () => {
+  it("lets the box that holds the job columns use the full width and keeps the job list", () => {
     const found = findAboutTheJob(document)!
     const list = findJobListColumn(found.section)
     expect(list).not.toBeNull()
     expect(list!.textContent).toContain("Jobs based on your preferences")
     useWholePage(true, found)
-    const row = list!.parentElement!
-    const detail = Array.from(row.children).find((child) => child.contains(found.section)) as HTMLElement
+    const columnsBox = document.querySelector("main > div > div:nth-child(2)") as HTMLElement
+    expect(columnsBox.contains(list!)).toBe(true)
+    expect(columnsBox.style.getPropertyValue("width")).toBe("100%")
     expect(list!.getAttribute("style")).toBeNull()
-    expect(row.style.getPropertyValue("max-width")).toBe("100%")
-    expect(document.querySelector("main")!.style.getPropertyValue("max-width")).toBe("100%")
-    expect(detail.style.getPropertyValue("max-width")).toBe("100%")
-    expect(detail.style.getPropertyValue("flex")).toBe("1 1 auto")
     expect(found.section.style.display).not.toBe("none")
   })
 
-  it("clears the width styles when the setting is off", () => {
+  it("clears the width when the setting is off", () => {
     const found = findAboutTheJob(document)!
     const list = findJobListColumn(found.section)!
     useWholePage(true, found)
     useWholePage(false, found)
+    const columnsBox = document.querySelector("main > div > div:nth-child(2)") as HTMLElement
+    expect(columnsBox.style.getPropertyValue("width")).toBe("")
     expect(list.getAttribute("style")).toBeNull()
-    expect(list.parentElement!.style.getPropertyValue("max-width")).toBe("")
-    expect(document.querySelector("main")!.style.getPropertyValue("max-width")).toBe("")
-    expect(document.body.getAttribute("style")).toBeNull()
+    expect(document.querySelector("main")!.getAttribute("style")).toBeNull()
   })
 })

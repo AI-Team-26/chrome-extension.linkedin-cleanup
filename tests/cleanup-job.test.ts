@@ -487,45 +487,54 @@ describe("useWholePage", () => {
     document.body.innerHTML = ""
   })
 
-  // The job list and the job description sit side by side; each holds a box with the rows of its list.
-  function twoPanePage(): void {
+  // The page content holds the job list and the job description side by side.
+  function searchPage(): void {
     document.body.innerHTML = `
-      <div id="box">
-        <div id="row">
-          <div id="list"><div data-testid="lazy-column" data-component-type="LazyColumn" componentkey="SearchResultsMainContent">Job list</div></div>
-          <div id="detail"><div data-testid="lazy-column" data-component-type="LazyColumn"><div id="section"><div><h2>About the job</h2></div></div></div></div>
+      <main>
+        <div>
+          <div id="other"></div>
+          <div id="box">
+            <div id="row">
+              <div id="list"><div componentkey="SearchResultsMainContent">Job list</div></div>
+              <div id="detail"><div><div id="section"><div><h2>About the job</h2></div></div></div></div>
+            </div>
+          </div>
         </div>
-      </div>`
+      </main>`
   }
 
-  it("lets the boxes above the columns use the full width and keeps the job list", () => {
-    twoPanePage()
+  it("lets the box that holds the columns use the full width and keeps the job list", () => {
+    searchPage()
     useWholePage(true, findAboutTheJob(document)!)
-    expect(document.getElementById("list")!.style.display).toBe("")
-    expect(document.getElementById("box")!.style.getPropertyValue("max-width")).toBe("100%")
-    expect(document.getElementById("row")!.style.getPropertyValue("max-width")).toBe("100%")
-    expect(document.getElementById("detail")!.style.getPropertyValue("max-width")).toBe("100%")
-    expect(document.getElementById("detail")!.style.getPropertyValue("flex")).toBe("1 1 auto")
+    expect(document.getElementById("box")!.style.getPropertyValue("width")).toBe("100%")
+    expect(document.getElementById("other")!.getAttribute("style")).toBeNull()
+    expect(document.getElementById("list")!.getAttribute("style")).toBeNull()
     expect(document.getElementById("section")!.style.display).not.toBe("none")
   })
 
-  it("clears the width styles again when the setting turns off", () => {
-    twoPanePage()
+  it("clears the width again when the setting turns off", () => {
+    searchPage()
     const found = findAboutTheJob(document)!
     useWholePage(true, found)
     useWholePage(false, found)
-    expect(document.getElementById("box")!.style.getPropertyValue("max-width")).toBe("")
-    expect(document.getElementById("row")!.style.getPropertyValue("max-width")).toBe("")
-    expect(document.getElementById("detail")!.style.getPropertyValue("max-width")).toBe("")
-    expect(document.getElementById("detail")!.style.getPropertyValue("flex")).toBe("")
+    expect(document.getElementById("box")!.style.getPropertyValue("width")).toBe("")
     expect(document.getElementById("list")!.getAttribute("style")).toBeNull()
   })
 
   it("leaves the page alone when no job list column exists", () => {
-    document.body.innerHTML =
-      '<div id="row"><div id="detail" data-testid="lazy-column"><div id="section"><div><h2>About the job</h2></div></div></div></div>'
+    document.body.innerHTML = `
+      <main>
+        <div>
+          <div></div>
+          <div id="box">
+            <div id="row">
+              <div id="detail"><div><div id="section"><div><h2>About the job</h2></div></div></div></div>
+            </div>
+          </div>
+        </div>
+      </main>`
     expect(findJobListColumn(findAboutTheJob(document)!.section)).toBeNull()
     useWholePage(true, findAboutTheJob(document)!)
-    expect(document.getElementById("row")!.getAttribute("style")).toBeNull()
+    expect(document.getElementById("box")!.getAttribute("style")).toBeNull()
   })
 })
