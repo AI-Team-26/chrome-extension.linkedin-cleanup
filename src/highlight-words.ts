@@ -39,7 +39,7 @@ export function highlightWords(root: ParentNode, words: string[], color: string)
       const span = document.createElement("span")
       span.dataset.wordHighlighted = "true"
       span.style.color = color
-      span.style.fontWeight = "bold"
+      span.style.fontWeight = "bolder"
       span.textContent = match[0]
       fragment.append(span)
       last = match.index + match[0].length
