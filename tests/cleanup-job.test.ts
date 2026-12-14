@@ -492,8 +492,8 @@ describe("useWholePage", () => {
     document.body.innerHTML = `
       <div id="box">
         <div id="row">
-          <div id="list"><div data-component-type="LazyColumn">Job list</div></div>
-          <div id="detail"><div data-component-type="LazyColumn"><div id="section"><div><h2>About the job</h2></div></div></div></div>
+          <div id="list"><div data-testid="lazy-column" data-component-type="LazyColumn" componentkey="SearchResultsMainContent">Job list</div></div>
+          <div id="detail"><div data-testid="lazy-column" data-component-type="LazyColumn"><div id="section"><div><h2>About the job</h2></div></div></div></div>
         </div>
       </div>`
   }

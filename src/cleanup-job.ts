@@ -18,7 +18,7 @@ import {
   jobDescriptionRadius,
   hideSectionRules,
   hiddenSectionDefaults,
-  columnContentSelector,
+  jobListSelector,
   type SectionKey,
 } from "./constants"
 import { highlightWords, unhighlightWords } from "./highlight-words"
@@ -116,9 +116,9 @@ export function useWholePage(enabled: boolean, found: AboutTheJobSection): void 
   setStyle(detail, "flex", enabled ? "1 1 auto" : "")
 }
 
-// The job description column is the column that leads to the job description. The
-// other column of the pair is the job list. A page that shows a single job has one
-// column only, so nothing is returned and the page is left alone.
+// The job list column is the column that holds the job list of the search page,
+// and it sits beside the job description column. A page that shows a single job
+// has one column only, so nothing is returned and the page is left alone.
 export function findJobListColumn(jobDescriptionSection: HTMLElement): HTMLElement | null {
   for (
     let node: HTMLElement | null = jobDescriptionSection;
@@ -127,9 +127,7 @@ export function findJobListColumn(jobDescriptionSection: HTMLElement): HTMLEleme
   ) {
     const parent = node.parentElement
     if (!parent) break
-    const list = Array.from(parent.children).find(
-      (child) => child !== node && child.querySelector(columnContentSelector),
-    )
+    const list = Array.from(parent.children).find((child) => child !== node && child.querySelector(jobListSelector))
     if (list instanceof HTMLElement) return list
   }
   return null

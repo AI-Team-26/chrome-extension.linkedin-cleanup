@@ -41,12 +41,10 @@ export const jobDescriptionRadius = "5px"
 export const jobDescriptionPadding = "5px"
 export const jobsPathPrefix = "/jobs/"
 
-// LinkedIn mounts the content of every column of the job page inside a box like
-// this one: the rows are only built when they come on screen. Both the job list
-// column and the job description column hold one. The component type is the
-// marker LinkedIn uses for its own code; the test id is kept for saved pages that
-// do not carry it.
-export const columnContentSelector = '[data-component-type="LazyColumn"], [data-testid="lazy-column"]'
+// LinkedIn tags the job list box of the search page with this key, and no other
+// box carries it: the job description box has none. Also, both boxes hold a lazy
+// column ("LazyColumn"), a box that builds the rows of its list on demand.
+export const jobListSelector = '[componentkey="SearchResultsMainContent"]'
 
 export const ABOUT_THE_JOB = "About the job"
 export const ABOUT_THE_JOB_PARENT_LEVEL = 2 // The section starts this many parents above its heading.

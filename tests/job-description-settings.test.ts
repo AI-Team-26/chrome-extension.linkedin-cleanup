@@ -25,7 +25,7 @@ function buildPage(): void {
 function buildTwoPanePage(): void {
   document.body.innerHTML = `
     <div id="row">
-      <div id="list"><div data-testid="lazy-column">Jobs based on your preferences</div></div>
+      <div id="list"><div data-testid="lazy-column" componentkey="SearchResultsMainContent">Jobs based on your preferences</div></div>
       <div id="detail"><div data-testid="lazy-column"><div id="section"><div><h2>About the job</h2></div><p>Java and Kotlin</p></div></div></div>
     </div>`
 }
