@@ -21,6 +21,23 @@ function buildPage(): void {
     </div>`
 }
 
+// The job list and the job description sit side by side in the second box of the
+// page content; the job list box carries the search results key.
+function buildTwoPanePage(): void {
+  document.body.innerHTML = `
+    <main>
+      <div>
+        <div></div>
+        <div id="box">
+          <div id="row">
+            <div id="list"><div componentkey="SearchResultsMainContent">Jobs based on your preferences</div></div>
+            <div id="detail"><div><div id="section"><div><h2>About the job</h2></div><p>Java and Kotlin</p></div></div></div></div>
+          </div>
+        </div>
+      </div>
+    </main>`
+}
+
 // Store the settings before building the page: content script instances loaded
 // by earlier tests still watch for changes, and they must already know these
 // settings when the new page appears.
@@ -93,5 +110,25 @@ describe("job description settings", () => {
     expect(sectionOrder()).toEqual(["other", "wrapper"])
     await chrome.storage.sync.set({ jobDescription: jobDescriptionDefaults })
     expect(sectionOrder()).toEqual(["wrapper", "other"])
+  })
+
+  it("uses the free space on the sides by default, keeping the job list", async () => {
+    await chrome.storage.sync.set({ jobDescription: jobDescriptionDefaults, goodWords: [] })
+    buildTwoPanePage()
+    vi.resetModules()
+    await import("../src/cleanup-job")
+    await Promise.resolve()
+    expect(document.getElementById("box")!.style.getPropertyValue("width")).toBe("100%")
+    expect(document.getElementById("list")!.getAttribute("style")).toBeNull()
+  })
+
+  it("leaves the page width alone when the whole page setting is off", async () => {
+    await chrome.storage.sync.set({ jobDescription: { ...jobDescriptionDefaults, wholePage: false }, goodWords: [] })
+    buildTwoPanePage()
+    vi.resetModules()
+    await import("../src/cleanup-job")
+    await Promise.resolve()
+    expect(document.getElementById("box")!.style.getPropertyValue("width")).toBe("")
+    expect(document.getElementById("list")!.getAttribute("style")).toBeNull()
   })
 })

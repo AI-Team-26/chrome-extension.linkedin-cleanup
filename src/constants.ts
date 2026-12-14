@@ -21,23 +21,37 @@ export const DEBUG = false
 
 // What the extension does with the "About the job" section. Every action is on
 // until the user turns it off in the Options page.
-export type JobDescriptionKey = "expand" | "moveToTop" | "highlightWords"
+export type JobDescriptionKey = "expand" | "moveToTop" | "highlightWords" | "wholePage"
 
 export const jobDescriptionDefaults: Record<JobDescriptionKey, boolean> = {
   expand: true,
   moveToTop: true,
   highlightWords: true,
+  wholePage: true,
 }
 
 export const jobDescriptionOptions: { key: JobDescriptionKey; label: string }[] = [
   { key: "expand", label: "Expand job description" },
   { key: "moveToTop", label: "Move job description to the top" },
   { key: "highlightWords", label: "Highlight words in the job description" },
+  { key: "wholePage", label: "Use the whole page width for the job description" },
 ]
 
 export const jobDescriptionRadius = "5px"
 export const jobDescriptionPadding = "5px"
 export const jobsPathPrefix = "/jobs/"
+
+// LinkedIn tags the job list box of the search page with this key, and no other
+// box carries it: the job description box has none. Also, both boxes hold a lazy
+// column ("LazyColumn"), a box that builds the rows of its list on demand.
+export const jobListSelector = '[componentkey="SearchResultsMainContent"]'
+
+// The box that holds the job list and the job description side by side, so it is
+// the main area of the page. LinkedIn gives it a fixed width, so a wide screen
+// leaves a large part of the width empty on both sides. It is the second box of
+// the page content:
+// <main><div><div/><div>this one</div></div></main>
+export const mainAreaSelector = "main > div > div:nth-child(2)"
 
 export const ABOUT_THE_JOB = "About the job"
 export const ABOUT_THE_JOB_PARENT_LEVEL = 2 // The section starts this many parents above its heading.

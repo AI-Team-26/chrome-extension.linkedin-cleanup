@@ -22,9 +22,11 @@ import {
 import {
   expandJobDescription,
   findAboutTheJob,
+  findJobListColumn,
   highlightJobDescription,
   hideSections,
   moveJobDescriptionToTop,
+  useWholePage,
 } from "../src/cleanup-job"
 
 function countClicks(button: HTMLElement): () => number {
@@ -477,5 +479,62 @@ describe("hideSections: sections turned off in the options", () => {
     expect(document.getElementById("section")!.style.border).toBe("")
     hideSections()
     expect(document.getElementById("section")!.style.border).toBe(colors.debugBorder)
+  })
+})
+
+describe("useWholePage", () => {
+  beforeEach(() => {
+    document.body.innerHTML = ""
+  })
+
+  // The page content holds the job list and the job description side by side.
+  function searchPage(): void {
+    document.body.innerHTML = `
+      <main>
+        <div>
+          <div id="other"></div>
+          <div id="box">
+            <div id="row">
+              <div id="list"><div componentkey="SearchResultsMainContent">Job list</div></div>
+              <div id="detail"><div><div id="section"><div><h2>About the job</h2></div></div></div></div>
+            </div>
+          </div>
+        </div>
+      </main>`
+  }
+
+  it("lets the box that holds the columns use the full width and keeps the job list", () => {
+    searchPage()
+    useWholePage(true, findAboutTheJob(document)!)
+    expect(document.getElementById("box")!.style.getPropertyValue("width")).toBe("100%")
+    expect(document.getElementById("other")!.getAttribute("style")).toBeNull()
+    expect(document.getElementById("list")!.getAttribute("style")).toBeNull()
+    expect(document.getElementById("section")!.style.display).not.toBe("none")
+  })
+
+  it("clears the width again when the setting turns off", () => {
+    searchPage()
+    const found = findAboutTheJob(document)!
+    useWholePage(true, found)
+    useWholePage(false, found)
+    expect(document.getElementById("box")!.style.getPropertyValue("width")).toBe("")
+    expect(document.getElementById("list")!.getAttribute("style")).toBeNull()
+  })
+
+  it("leaves the page alone when no job list column exists", () => {
+    document.body.innerHTML = `
+      <main>
+        <div>
+          <div></div>
+          <div id="box">
+            <div id="row">
+              <div id="detail"><div><div id="section"><div><h2>About the job</h2></div></div></div></div>
+            </div>
+          </div>
+        </div>
+      </main>`
+    expect(findJobListColumn(findAboutTheJob(document)!.section)).toBeNull()
+    useWholePage(true, findAboutTheJob(document)!)
+    expect(document.getElementById("box")!.getAttribute("style")).toBeNull()
   })
 })

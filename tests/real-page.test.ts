@@ -9,9 +9,11 @@ import { ABOUT_THE_JOB, colors, hideSectionRules, hiddenSectionDefaults } from "
 import {
   expandJobDescription,
   findAboutTheJob,
+  findJobListColumn,
   highlightJobDescription,
   hideSections,
   moveJobDescriptionToTop,
+  useWholePage,
 } from "../src/cleanup-job"
 
 const fixturePath = resolve(dirname(fileURLToPath(import.meta.url)), "fixtures/job-page.html")
@@ -112,5 +114,29 @@ describe("real job page", () => {
     hideSections(document, allOff)
     expect(markers()).toHaveLength(0)
     expect(document.querySelector("div[data-hidden]")).toBeNull()
+  })
+
+  it("lets the box that holds the job columns use the full width and keeps the job list", () => {
+    const found = findAboutTheJob(document)!
+    const list = findJobListColumn(found.section)
+    expect(list).not.toBeNull()
+    expect(list!.textContent).toContain("Jobs based on your preferences")
+    useWholePage(true, found)
+    const mainArea = document.querySelector("main > div > div:nth-child(2)") as HTMLElement
+    expect(mainArea.contains(list!)).toBe(true)
+    expect(mainArea.style.getPropertyValue("width")).toBe("100%")
+    expect(list!.getAttribute("style")).toBeNull()
+    expect(found.section.style.display).not.toBe("none")
+  })
+
+  it("clears the width when the setting is off", () => {
+    const found = findAboutTheJob(document)!
+    const list = findJobListColumn(found.section)!
+    useWholePage(true, found)
+    useWholePage(false, found)
+    const mainArea = document.querySelector("main > div > div:nth-child(2)") as HTMLElement
+    expect(mainArea.style.getPropertyValue("width")).toBe("")
+    expect(list.getAttribute("style")).toBeNull()
+    expect(document.querySelector("main")!.getAttribute("style")).toBeNull()
   })
 })
