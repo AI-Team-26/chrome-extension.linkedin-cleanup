@@ -12,9 +12,9 @@
 - Fature 28 - Settings
   When empty the good/bad words should show "empty list", "none" or similar.
   The "Add" button should has a top margin... or betetr, it has to stay on hte right of the input.
-- Feature 29 - Highlight words should have a on/off switch 
+- Feature 29 - Highlight words should have a on/off switch
   It should also have an option for "case-sensitive" text comparison (unchecked by default)
-  So that when  checked "Java" and "java" are not the same.
+  So that when checked "Java" and "java" are not the same.
   The insertion of a word in a list when already exists in the other list should also be impeded (tthis check should be always case insensitive).
 
 ## Done
