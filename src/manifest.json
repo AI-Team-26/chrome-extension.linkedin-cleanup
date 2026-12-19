@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "LInkedIn jobs cleanup",
-  "description": "Hightlight and show the full job description, highligh specified words and collapse secondary sections from the job page.",
+  "description": "Show the full job description, highlight specified words, and collapse secondary sections on the job page.",
   "version": "__VERSION__",
   "minimum_chrome_version": "114",
   "permissions": ["storage", "sidePanel"],
