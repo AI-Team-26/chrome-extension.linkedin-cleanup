@@ -44,15 +44,26 @@ jobs:
       - name: Package dist as zip
         run: cd dist && zip -r ../chrome-extension.zip .
 
-      # Release notes = newest CHANGELOG.md section, or a generic line if absent.
+      # Release notes
+      # Install steps first, then GitHub's own list of commits and pull requests.
+      # One file, so create and edit feed the same --notes-file.
       - name: Prepare release notes
         run: |
-          if [ -f CHANGELOG.md ]; then
-            awk '/^## /{if(found) exit; found=1} found' CHANGELOG.md > notes.txt
-          else
-            NAME=$(jq -r .name src/manifest.json)
-            echo "${NAME} v${RELEASE_VERSION}" > notes.txt
-          fi
+          {
+            cat .github/release-body.md
+            echo
+            gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" -f tag_name="${TAG}" --jq .body
+          } > notes.txt
+
+      # Release notes = newest CHANGELOG.md section, or a generic line if absent.
+      #- name: Prepare release notes
+      #  run: |
+      #    if [ -f CHANGELOG.md ]; then
+      #      awk '/^## /{if(found) exit; found=1} found' CHANGELOG.md > notes.txt
+      #    else
+      #      NAME=$(jq -r .name src/manifest.json)
+      #      echo "${NAME} v${RELEASE_VERSION}" > notes.txt
+      #    fi
 
       # Create-or-update so same-day rebuilds refresh this release in place
       # instead of failing on an existing tag.
