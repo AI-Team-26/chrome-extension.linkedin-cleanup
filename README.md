@@ -24,10 +24,9 @@ In the settings it is possible to disable all these features one by one.
 Published version.
 https://chromewebstore.google.com/detail/linkedin-jobs-cleanup/cmiafhalpejdmopggaoiinijkbogeaal
 
-
 ### Zip file
 
-Latest developed version.  
+Latest developed version.
 
 1. Download the [chrome-extension.zip](https://github.com/AI-Team-26/template.chrome-extension/releases)
 2. Extract it in `chrome-extension` folder (or any other name)
@@ -70,7 +69,6 @@ The tests also run against a real LinkedIn job page, anonymized and committed as
 | `vite.config.ts`      | Vite bundler config    |
 
 Build artifacts land in `dist/`, which you can load as an unpacked extension via `chrome://extensions`.
-
 
 ## License
 
