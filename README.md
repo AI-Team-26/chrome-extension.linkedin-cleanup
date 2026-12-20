@@ -4,21 +4,30 @@
 
 Chrome extension to show the full job description and remove annoying stuff from the page.
 
-Tool for edit the SVG: https://svg.design/editor
-
 ## Features
 
-- Expand the job description section on every job that is clicked
-- Use the free space on the sides of the job page for the job description; the job list stays visible
-- Highlight the job description
-- Hide the "See how you compare to ... applicants" section behind a tiny red text naming the section, like "(Compare to other applicants)"; click it to show the section again
-- Hide the "Unlock hiring insights ..." section the same way
-- Hide the "See recent hiring trends for ..." section the same way
-- Choose which sections get hidden (the "Your profile and resume" section too). Click the extension icon to open the settings in a side panel.
+- Highlight the job description section and move it to the top
+- Expand the job description section of the opened job
+- Enlarge the web page areas using all the empty space on the sides of the page
+- Hide some sections behind a tiny red text naming the section (click it to show the section again):
+  - "See how you compare to ... applicants"
+  - "Unlock hiring insights ..."
+  - "See recent hiring trends for ..."
+- Highlight (green or red) selected words in the job description sections
 
-## Install the extension
+In the settings it is possible to disable all these features one by one.
+
+## How to install the extension
+
+### Chrome web store
+
+Published version.
+https://chromewebstore.google.com/detail/linkedin-jobs-cleanup/cmiafhalpejdmopggaoiinijkbogeaal
+
 
 ### Zip file
+
+Latest developed version.  
 
 1. Download the [chrome-extension.zip](https://github.com/AI-Team-26/template.chrome-extension/releases)
 2. Extract it in `chrome-extension` folder (or any other name)
@@ -62,9 +71,6 @@ The tests also run against a real LinkedIn job page, anonymized and committed as
 
 Build artifacts land in `dist/`, which you can load as an unpacked extension via `chrome://extensions`.
 
-## Publish on Chrome Extensions portal
-
-See [docs/Chrome%20;web%20;store/README.md].
 
 ## License
 

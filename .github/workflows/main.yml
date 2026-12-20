@@ -32,25 +32,17 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Create RELEASE_VERSION
-        #run: echo "RELEASE_VERSION=$(date +%y.%-m.%-d).${{ github.run_number }}" >> "$GITHUB_ENV"
-        run: echo "RELEASE_VERSION=$(date +%y.%-m.%-d)" >> "$GITHUB_ENV"
-
-      - name: Update version in manifest file
-        run: sed -i "s/__VERSION__/${RELEASE_VERSION}/" src/manifest.json   
-
-      #- name: Stamp version into manifest
-      #  run: |
-      #    node -e "const fs=require('fs');const f='dist/manifest.json';const m=JSON.parse(fs.readFileSync(f));m.version='${{ env.RELEASE_VERSION }}';fs.writeFileSync(f,JSON.stringify(m,null,2)+'\n')"
-
       - name: Build extension
         run: pnpm build
 
-      - name: Package dist as zip
+      # It writes the release version into dist/ and prints it back to us.
+      - name: Stamp release version
         run: |
-          # mkdir -p dist/pages && cp -r pages/* dist/pages/
-          mkdir -p dist/images && cp -r images/* dist/images/
-          cd dist && zip -r ../chrome-extension.zip .
+          VERSION=$(node scripts/prepare-dist.mjs)
+          echo "RELEASE_VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Package dist as zip
+        run: cd dist && zip -r ../chrome-extension.zip .
 
       # Release notes = newest CHANGELOG.md section, or a generic line if absent.
       - name: Prepare release notes
@@ -58,7 +50,8 @@ jobs:
           if [ -f CHANGELOG.md ]; then
             awk '/^## /{if(found) exit; found=1} found' CHANGELOG.md > notes.txt
           else
-            echo "Chrome Extension Template v${RELEASE_VERSION}" > notes.txt
+            NAME=$(jq -r .name src/manifest.json)
+            echo "${NAME} v${RELEASE_VERSION}" > notes.txt
           fi
 
       # Create-or-update so same-day rebuilds refresh this release in place
@@ -83,7 +76,7 @@ jobs:
       # cumulative asset size stays bounded against the repository storage quota.
       - name: Keep last 3 releases
         if: always()
-        run: gh release list --limit 4 | tail -n +2 | cut -f1 | xargs -rn1 gh release delete --cleanup-tag
+        run: gh release list --limit 4 --json tagName --jq '.[].tagName' | tail -n +4 | xargs -rn1 gh release delete --cleanup-tag
 
       - name: Report result
         if: always()
