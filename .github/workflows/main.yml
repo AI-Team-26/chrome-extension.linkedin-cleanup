@@ -36,10 +36,11 @@ jobs:
         run: pnpm build
 
       # It writes the release version into dist/ and prints it back to us.
-      - name: Stamp release version
+      - name: Stamp release version and TAG
         run: |
           VERSION=$(node scripts/prepare-dist.mjs)
           echo "RELEASE_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "TAG=v$VERSION" >> "$GITHUB_ENV"
 
       - name: Package dist as zip
         run: cd dist && zip -r ../chrome-extension.zip .
