@@ -53,6 +53,13 @@ export function initOptions(): void {
     const render = (): void => {
       clearStatus()
       list.innerHTML = ""
+      if (get().length === 0) {
+        const placeholder = document.createElement("li")
+        placeholder.className = "empty"
+        placeholder.textContent = "No words yet"
+        list.append(placeholder)
+        return
+      }
       for (const word of get()) {
         const item = document.createElement("li")
         item.style.color = color

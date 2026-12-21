@@ -7,12 +7,10 @@
   If "Your profile and resume" is not found for example we should report this in the log. ONLY ONCE, with the date.
   Actually is a sort of report...
   Separate file? Shown in the Options ?
-- Feature 28 - Settings
-  When empty the good/bad words should show "empty list", "none" or similar.
-  The "Add" button should has a top margin... or betetr, it has to stay on hte right of the input.
 
 ## Done
 
+- [fix/28_settings_empty_list] Empty word lists show a placeholder; the Add button stays right of its input.
 - [feat/21_use_whole_page] Job description uses the free space on the sides of the page; the job list stays visible.
 - [feat/25_bluish_checkboxes] Settings checkboxes use the page blue instead of the OS accent color.
 - [feat/20_good_bad_word_lists] Two word lists: Good (green) and Bad (red).

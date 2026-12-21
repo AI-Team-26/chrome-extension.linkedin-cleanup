@@ -31,8 +31,9 @@
         border-radius: 8px;
         overflow: hidden;
       }
-      .word-list:empty {
-        display: none;
+      .word-list li.empty {
+        color: #808080;
+        font-style: italic;
       }
       li {
         display: flex;
@@ -105,17 +106,14 @@
       }
       .word-add-row {
         display: flex;
+        gap: 8px;
       }
-      .word-add-rowinput[type="text"] {
+      .word-add-row input[type="text"] {
         flex: 1;
-        border-top-right-radius: 0;
-        border-bottom-right-radius: 0;
-        margin-right: -5px;
+        min-width: 0;
       }
       .word-add-row .add-word {
-        border-top-left-radius: 0;
-        border-bottom-left-radius: 0;
-        margin-left: -5px;
+        flex-shrink: 0;
       }
 
       #save {
@@ -150,7 +148,7 @@
         <ul class="word-list" id="good-words"></ul>
         <div class="word-add-row">
           <input id="new-good-word" type="text" placeholder="e.g. Java" />
-          <button style="position: relative; float: right" class="add-word" id="add-good-word">Add</button>
+          <button class="add-word" id="add-good-word">Add</button>
         </div>
       </div>
       <div class="word-box">
