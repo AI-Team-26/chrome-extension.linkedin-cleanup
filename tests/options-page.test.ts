@@ -29,7 +29,13 @@ function listedSections(): HTMLInputElement[] {
 }
 
 function listedWords(listId: string): string[] {
-  return Array.from(document.querySelectorAll(`#${listId} li`)).map((li) => li.firstChild?.textContent ?? "")
+  return Array.from(document.querySelectorAll(`#${listId} li:not(.empty)`)).map(
+    (li) => li.firstChild?.textContent ?? "",
+  )
+}
+
+function emptyNotice(listId: string): string | null {
+  return document.querySelector(`#${listId} li.empty`)?.textContent ?? null
 }
 
 async function setUpPage(): Promise<void> {
@@ -60,6 +66,28 @@ describe("options page", () => {
     await setUpPage()
     expect(document.querySelector<HTMLLIElement>("#good-words li")!.style.color).toBe(colors.goodWord)
     expect(document.querySelector<HTMLLIElement>("#bad-words li")!.style.color).toBe(colors.badWord)
+  })
+
+  it("shows a placeholder in an empty word list", async () => {
+    await chrome.storage.sync.set({ goodWords: [], badWords: [] })
+    await setUpPage()
+    expect(emptyNotice("good-words")).toBe("No words yet")
+    expect(emptyNotice("bad-words")).toBe("No words yet")
+  })
+
+  it("shows the placeholder again after the last word is removed", async () => {
+    await chrome.storage.sync.set({ goodWords: ["Java"], badWords: [] })
+    await setUpPage()
+    document.querySelector<HTMLButtonElement>("#good-words li button")!.click()
+    expect(listedWords("good-words")).toEqual([])
+    expect(emptyNotice("good-words")).toBe("No words yet")
+  })
+
+  it("has no placeholder when the list has words", async () => {
+    await chrome.storage.sync.set({ goodWords: ["Java"], badWords: [] })
+    await setUpPage()
+    expect(emptyNotice("good-words")).toBeNull()
+    expect(listedWords("good-words")).toEqual(["Java"])
   })
 
   it("adds a typed word to its own list and clears the input", async () => {
